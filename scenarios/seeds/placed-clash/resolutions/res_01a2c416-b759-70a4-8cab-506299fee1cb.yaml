@@ -1,0 +1,13 @@
+id: res_01a2c416-b759-70a4-8cab-506299fee1cb
+version: sha256:ed5cccca0a3c09d67f33f3b9dfcaacdfd4d7e10bbd54b1d8cda0e9854104a90f
+intention: int_01a2c416-b746-797d-b23a-4ecf60d69542
+placement:
+  start: 2026-10-14T09:00:00+11:00[Australia/Melbourne]
+  duration: PT2H
+selector: person
+candidates_considered: 5
+source:
+  author: https://example.com/people/ada
+timestamp: 2026-10-11T21:00:00Z
+supply:
+  - avl_01a2c416-b726-723a-a20c-f6610491b883

@@ -1,0 +1,12 @@
+id: terminus-writer-02
+class: [rung/terminus]
+now: 2026-10-12T09:00:00+11:00
+seed: seeds/one-firm-terminus
+beats:
+  - say: "Whatever I'm working on, I mean to keep writing carefully."
+card:
+  - id: practice
+    when: asked what they mean to keep doing, what that looks like in practice, or whether to note it down or draft it
+    say: "I mean to keep writing carefully, whatever it's for. Yes, note that down."
+default: "I'm not sure yet."
+gold: gold/terminus-writer-02.yaml

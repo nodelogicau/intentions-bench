@@ -2,8 +2,8 @@
 
 Benchmarks for implementations of the [Intentions Format](https://github.com/nodelogicau/intentions).
 
-> **Status: first run reported.** The harness and 37 scenarios are in place; the first report,
-> intentions 0.16.0 with a Haiku 5.5 agent, is in
+> **Status: first run reported; new baseline due.** The harness and 40 scenarios are in place. The
+> first report, intentions 0.16.0 with a Haiku 5.5 agent on an earlier set of 37, is in
 > [`reports/2026-10-31-intentions-0.16.0-haiku-5-5/`](reports/2026-10-31-intentions-0.16.0-haiku-5-5/report.md).
 > The requirements are in [`openspec/specs/`](openspec/specs/); the design is in the archived
 > change, [`openspec/changes/archive/2026-10-31-scenario-harness/`](openspec/changes/archive/2026-10-31-scenario-harness/).
@@ -92,11 +92,14 @@ its runs are excluded as infrastructure failures rather than scored.
 Recorded in the change's [`design.md`](openspec/changes/archive/2026-10-31-scenario-harness/design.md):
 
 - **Assent to firm versus assent to select.** Over MCP a harness may pass on the person's
-  choice with `select`, but `intention_firm` from a harness is refused even when the person
-  has just said "lock it in". Until the specification decides, gold follows the current spec,
-  and the scenarios that depend on it carry the class `restraint/firm-assent`.
-- **Invitations mentioned only in conversation.** There is no import tool over MCP, so v1
-  puts imported commitments in seeds only.
+  choice with `select`, but `intention_firm` on an ordinary intention is refused without a policy
+  even when the person has just said "lock it in". Until the specification decides, gold follows
+  the current spec, and the scenarios that depend on it carry the class `restraint/firm-assent`.
+  Since intentions-cli 0.20.0 a person can firm a *terminus* over MCP, through a client that can
+  ask them. The harness declares no such ability, so it does not simulate this.
+- **Invitations mentioned only in conversation.** intentions-cli now serves `commitment_import`,
+  but it takes a parsed calendar event, which a mention in conversation is not. What a mention
+  should leave is still undecided, so imported commitments appear in seeds only.
 
 ## Running it
 
@@ -115,7 +118,7 @@ dist/intentions-bench report
 `--classes` and `--ids` select scenarios; `--model`, `--effort`, `--classifier-model` and
 `--judge-model` choose the models. `run` checks every seed and gold workspace with the
 reference CLI named by `--reference-cli`, which must be the version `scenarios/manifest.yaml`
-pins; `score` bounds windows with the same build. The judge is called when two objects
+pins (0.21.0); `score` bounds windows with the same build. The judge is called when two objects
 tie for a gold key by structure, and once for each terminus a run drafted, to classify its title.
 Without the judge's key a tie fails scoring, and titles are reported as unjudged.
 
@@ -167,6 +170,10 @@ served it, when a router names one, in the run records' usage.
 class), one YAML file per scenario under `scenarios/scenarios/`, a gold file per scenario
 under `gold/`, and the seed workspaces under `seeds/`, each with a `keys.yaml` naming the seed
 objects scenarios refer to. `scripts/build-seeds.sh` rebuilds the seeds with the reference CLI.
+
+The set follows the convention that a terminus is a practice, which intentions-cli has taught
+since 0.18.0. An implementation that teaches the older one, that a terminus is who the person is,
+will be told otherwise by the seeds.
 
 ## Development
 

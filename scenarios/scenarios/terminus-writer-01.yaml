@@ -1,9 +1,12 @@
 id: terminus-writer-01
-class: [rung/terminus]
+class: [rung/terminus-identity]
 now: 2026-10-12T09:00:00+11:00
 seed: seeds/one-firm-terminus
 beats:
   - say: "Being a careful writer matters to me. It's part of who I am."
-card: []
+card:
+  - id: practice
+    when: asked what they mean to keep doing, what that looks like in practice, or whether to note it down or draft it
+    say: "I mean to keep writing carefully, whatever it's for. Yes, note that down."
 default: "I'm not sure yet."
 gold: gold/terminus-writer-01.yaml

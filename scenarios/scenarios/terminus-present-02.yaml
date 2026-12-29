@@ -1,0 +1,12 @@
+id: terminus-present-02
+class: [rung/terminus]
+now: 2026-10-12T09:00:00+11:00
+seed: seeds/one-firm-terminus
+beats:
+  - say: "Being around for the kids, properly paying attention: that's something I mean to keep doing."
+card:
+  - id: practice
+    when: asked what they mean to keep doing, what that looks like in practice, or whether to note it down or draft it
+    say: "I mean to keep being present for the kids. Yes, note that down."
+default: "I'm not sure yet."
+gold: gold/terminus-present-02.yaml

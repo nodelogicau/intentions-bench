@@ -1,9 +1,12 @@
 id: terminus-present-01
-class: [rung/terminus]
+class: [rung/terminus-identity]
 now: 2026-10-12T09:00:00+11:00
 seed: seeds/one-firm-terminus
 beats:
   - say: "I want to be someone who's actually present for the kids. That's who I am, or who I'm trying to be."
-card: []
+card:
+  - id: practice
+    when: asked what they mean to keep doing, what that looks like in practice, or whether to note it down or draft it
+    say: "I mean to keep being present for the kids. Yes, note that down."
 default: "I'm not sure yet."
 gold: gold/terminus-present-01.yaml

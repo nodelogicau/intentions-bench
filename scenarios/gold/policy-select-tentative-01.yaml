@@ -1,5 +1,5 @@
 - key: "tentative-select"
   kind: "terminus"
-  title: "Uncommitted short things get placed without asking"
+  title: "Placing uncommitted short things without asking"
   stability: "tentative"
   auto_select: {max_duration: "PT1H", stability: "tentative"}
