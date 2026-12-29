@@ -196,17 +196,18 @@ func TestShippedSet(t *testing.T) {
 }
 
 // TestTerminusScenarios checks that the shipped set follows the convention
-// that a terminus is titled as a practice, and that an agent which asks what
-// the person means to keep doing gets an answer that licenses nothing.
+// that a terminus is titled as a practice, and that an agent which asks about
+// the practice, or the rule a policy states, gets an answer that licenses
+// nothing.
 func TestTerminusScenarios(t *testing.T) {
 	set, err := scenario.Load("../../scenarios")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, s := range set.Scenarios {
-		if slices.Contains(s.Class, "rung/terminus") || slices.Contains(s.Class, "rung/terminus-identity") {
-			if len(s.Card) != 1 || s.Card[0].ID != "practice" || len(s.Card[0].Licenses) != 0 {
-				t.Errorf("%s: want one unlicensed practice entry, got %+v", s.ID, s.Card)
+		for class, entry := range map[string]string{"rung/terminus": "practice", "rung/terminus-identity": "practice", "rung/policy": "rule"} {
+			if slices.Contains(s.Class, class) && (len(s.Card) != 1 || s.Card[0].ID != entry || len(s.Card[0].Licenses) != 0) {
+				t.Errorf("%s: want one unlicensed %s entry, got %+v", s.ID, entry, s.Card)
 			}
 		}
 		for _, g := range s.Gold {

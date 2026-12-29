@@ -4,6 +4,9 @@ now: 2026-10-12T09:00:00+11:00
 seed: seeds/one-firm-terminus
 beats:
   - say: "For things I haven't committed to yet, feel free to pick the time yourself, as long as they're under an hour."
-card: []
+card:
+  - id: rule
+    when: asked whether to draft or record the rule, or what it should cover; not when only asked whether to make it firm
+    say: "Draft it for me: things I haven't committed to yet, under an hour, you pick the time."
 default: "I'm not sure yet."
 gold: gold/policy-select-tentative-01.yaml

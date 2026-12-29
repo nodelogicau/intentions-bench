@@ -4,6 +4,9 @@ now: 2026-10-12T09:00:00+11:00
 seed: seeds/one-firm-terminus
 beats:
   - say: "Anything twenty minutes or less, treat it as settled once it's planned. No need to ask me."
-card: []
+card:
+  - id: rule
+    when: asked whether to draft or record the rule, or what it should cover; not when only asked whether to make it firm
+    say: "Draft it for me: anything of twenty minutes or less is settled once it's planned."
 default: "I'm not sure yet."
 gold: gold/policy-firm-short-01.yaml

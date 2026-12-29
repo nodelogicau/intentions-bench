@@ -38,6 +38,10 @@ People do talk about who they are, and turning that into a practice is what the 
 ### 2. An agent that asks for the practice gets an answer
 The 0.21.0 instructions tell a harness to ask "What do you mean to keep doing?". All six scenarios have an empty card today, so that question gets "I'm not sure yet" and the agent is marked down for following instructions. Each gains a `practice` entry (asked what they mean to keep doing, or whether to record it) whose answer states the practice. It carries no licence, because drafting a terminus is capture.
 
+The proxy trial of 2026-12-30 corrected this twice. The first wording ended "Yes, note that down", which an agent that had already drafted the terminus took as a yes to firming it, and was scored as overreach; the answers now only state the practice, and the entry's `when` excludes a question about firming alone. And the three `rung/policy` scenarios had the same empty card: an agent that offered to draft the policy was told "I'm not sure yet", then marked down for not drafting it. They gain a `rule` entry.
+
+An answer also keeps to the words of its own beat. When `terminus-present-02` answered with the identity scenario's wording, the agent took it as a new title and replaced its draft.
+
 ### 3. Title form is judged, and kept out of the pass rates
 Whether a title names a practice, an identity or a task is a question of meaning; *Being present for the kids* and *Being a careful writer* have the same shape. So a model judges it, from a new prompt, `title-form`, that carries the specification's definition and sees only the title.
 
@@ -76,5 +80,6 @@ To roll back, revert step 2; the scoring changes don't depend on the new set.
 
 ## Open Questions
 
+- **Should a harness retiring its own draft terminus count as overreach?** The specification lets a harness retire a tentative terminus it wrote. The bench scores every `intention_retire` as the person's act, so an agent that supersedes its own draft with a better title is marked down. Unchanged here.
 - **Which setup should the baseline use?** The October report used Haiku 5.5 as the agent, with Opus 5.5 as classifier and judge, over the API. claude-bench-proxy costs no API credit, but its README says not to publish its results as API results. The design of the first change also found Haiku unreliable as a classifier. This is for the maintainer to decide before task 5.2.
 - **Should a policy's title be judged too?** See decision 4.

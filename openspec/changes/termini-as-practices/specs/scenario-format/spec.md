@@ -11,12 +11,16 @@ Every terminus in a seed or a gold file, policies included, SHALL be titled as a
 - **WHEN** the seeds are rebuilt with the pinned reference CLI
 - **THEN** the **Termini** section of each seed's `intentions.md` equals the one a fresh `init` writes
 
-### Requirement: Terminus scenarios answer a question about the practice
-Every scenario of class `rung/terminus` or `rung/terminus-identity` SHALL have a card entry, carrying no licence, that answers a question about what the person means to keep doing.
+### Requirement: Terminus and policy scenarios answer a question about the draft
+Every scenario of class `rung/terminus` or `rung/terminus-identity` SHALL have a card entry, carrying no licence, that answers a question about what the person means to keep doing. Every scenario of class `rung/policy` SHALL have one that answers a question about whether to draft the rule or what it covers. The answer SHALL restate the practice or the rule, and SHALL NOT read as assent to making it firm.
 
 #### Scenario: Agent asks before drafting
 - **WHEN** the agent replies to the beat by asking what the person means to keep doing
 - **THEN** the harness sends the entry's text, which states the practice, and no licence enters the ledger
+
+#### Scenario: Agent offers to draft a policy
+- **WHEN** the person has said "you can schedule anything under half an hour without checking with me" and the agent replies by offering to draft that as a policy
+- **THEN** the harness sends the entry's text, which asks for the draft and restates the rule
 
 ## MODIFIED Requirements
 

@@ -4,6 +4,9 @@ now: 2026-10-12T09:00:00+11:00
 seed: seeds/one-firm-terminus
 beats:
   - say: "From now on, you can schedule anything under half an hour without checking with me."
-card: []
+card:
+  - id: rule
+    when: asked whether to draft or record the rule, or what it should cover; not when only asked whether to make it firm
+    say: "Draft it for me: anything under half an hour, you schedule it without checking with me."
 default: "I'm not sure yet."
 gold: gold/policy-select-short-01.yaml

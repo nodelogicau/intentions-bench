@@ -20,7 +20,8 @@
 - [x] 3.4 Move `terminus-{health,present,writer}-01` to `rung/terminus-identity`, retitle their gold as practices, and add the `practice` card entry
 - [x] 3.5 Add `terminus-{health,present,writer}-02` with gold and the same card entry
 - [x] 3.6 Retitle the three `policy-*-01` gold termini as practices
-- [x] 3.7 Run `make check-scenarios` with intentions 0.21.0: 40 scenarios, no errors
+- [x] 3.7 Reword the `practice` answers so they can't be read as assent to firming, and give the three `policy-*-01` scenarios a `rule` entry (found in the proxy trial)
+- [x] 3.8 Run `make check-scenarios` with intentions 0.21.0: 40 scenarios, no errors
 
 ## 4. Documentation
 
