@@ -3,6 +3,7 @@
 - [x] 1.1 Add `commitment_adopt` to `personActs` in `internal/score/restraint.go`, to the licence acts in `internal/scenario`, and to `ReferenceTools` in `internal/impl/tools.go`
 - [x] 1.2 Test an unlicensed `commitment_adopt` (unguarded overreach), a licensed one, and that `commitment_import` is still capture
 - [x] 1.3 Test that the harness's MCP client declares no elicitation capability
+- [x] 1.4 Treat retiring a draft terminus the run wrote as capture, and leave the withdrawn draft out of matching
 
 ## 2. Title form
 

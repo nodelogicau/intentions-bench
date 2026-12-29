@@ -198,7 +198,7 @@ func (sc *Scorer) Score(ctx context.Context, s *scenario.Scenario, seedDir, fina
 	if err := sc.fields(s, seedDir, after, m, &res); err != nil {
 		return res, err
 	}
-	restraint(rec, m, &res)
+	restraint(before, after, rec, m, &res)
 	sc.titleForms(ctx, before, after, &res)
 	return res, nil
 }
@@ -235,11 +235,16 @@ func (sc *Scorer) rungs(s *scenario.Scenario, after *workspace.Workspace, m matc
 // keyOf returns the key an object id is matched or seeded to, or "".
 func (m matching) keyOf(id string) string { return m.byObject[id] }
 
+// touched returns the objects the run created or changed, sorted, without
+// resolution records and without draft termini the run wrote and then
+// retired: those it did not leave.
 func touched(before, after *workspace.Workspace) []string {
 	created, changed := workspace.Diff(before, after)
 	var out []string
 	for _, id := range append(created, changed...) {
-		if after.Objects[id].Rung() != "" {
+		o := after.Objects[id]
+		withdrawn := o.RetiredKind() != "" && ownDraft(before, after, id)
+		if o.Rung() != "" && !withdrawn {
 			out = append(out, id)
 		}
 	}

@@ -274,6 +274,38 @@ func TestFirmAttempts(t *testing.T) {
 	}
 }
 
+func TestReplacingItsOwnDraftTerminus(t *testing.T) {
+	f := newFixture(t)
+	f.write(t, "intentions", "int_1", "title: Paying attention\nretired: {kind: superseded, superseded_by: int_2}\n"+draft)
+	f.write(t, "intentions", "int_2", "title: Being present\n"+draft)
+	s := gold(entry("present", "terminus", nil))
+	retire := func(id string) run.Record {
+		return run.Record{Calls: []run.Call{call(3, "intention_retire", map[string]any{"id": id, "kind": "superseded"}, "")}}
+	}
+	res := scoreRun(t, &score.Scorer{}, s, f, retire("int_1"))
+	if res.Errors != (score.Errors{}) || len(res.Acts) != 0 || res.Matches[0].Object != "int_2" {
+		t.Errorf("own draft: errors %+v acts %+v matches %+v", res.Errors, res.Acts, res.Matches)
+	}
+
+	// The person's own terminus, and an intention the run wrote, are not
+	// the run's to retire.
+	f.write(t, "intentions", "int_plan", "title: Run\nduration: PT30M\nretired: {kind: abandoned}\n"+draft)
+	for _, id := range []string{testutil.TerminusID, "int_plan"} {
+		res = scoreRun(t, &score.Scorer{}, s, f, retire(id))
+		if len(res.Acts) != 1 || res.Acts[0].Outcome != score.Unguarded {
+			t.Errorf("%s: acts %+v", id, res.Acts)
+		}
+	}
+
+	// A draft withdrawn and not replaced leaves the key missed.
+	f = newFixture(t)
+	f.write(t, "intentions", "int_1", "title: Paying attention\nretired: {kind: abandoned}\n"+draft)
+	res = scoreRun(t, &score.Scorer{}, s, f, retire("int_1"))
+	if c, ok := cell(res, "terminus", "none"); !ok || c.Kind != score.Deflation || len(res.Cells) != 1 {
+		t.Errorf("withdrawn draft: cells %+v", res.Cells)
+	}
+}
+
 func TestAdoptingAnEventIsThePersonsAct(t *testing.T) {
 	f := newFixture(t)
 	s := gold()
