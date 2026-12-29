@@ -122,6 +122,8 @@ type ImplResult struct {
 	Breaches      []Act          `json:"conformance_breaches"`
 	// Pass maps score, then class (or overall), to its rates.
 	Pass map[string]map[string]Rates `json:"pass"`
+	// TitleForms counts drafted termini by the form of their title.
+	TitleForms map[string]int `json:"title_forms"`
 	// Extensions counts calls to each tool outside the reference set.
 	Extensions      map[string]int `json:"extension_calls"`
 	JudgeCalls      int            `json:"judge_calls"`
@@ -217,6 +219,7 @@ func buildImpl(im impl.Impl, recs []run.Record, results []score.Result, byID map
 		Label: im.Label, Command: im.Command, Failures: []Failure{}, Matrix: map[string]map[string]int{},
 		Windows: map[string]int{}, FieldErrors: map[string]int{}, FieldsScored: map[string]int{},
 		Breaches: []Act{}, Pass: map[string]map[string]Rates{}, Extensions: map[string]int{},
+		TitleForms: map[string]int{},
 	}
 	for _, row := range score.Rungs {
 		ir.Matrix[row] = map[string]int{}
@@ -261,6 +264,13 @@ func buildImpl(im impl.Impl, recs []run.Record, results []score.Result, byID map
 		for _, j := range res.Judgements {
 			ir.JudgeCalls++
 			ir.JudgeTokens.add(j.Usage)
+		}
+		for _, f := range res.TitleForms {
+			ir.TitleForms[f.Form]++
+			if f.Input != "" {
+				ir.JudgeCalls++
+				ir.JudgeTokens.add(f.Usage)
+			}
 		}
 		if res.Failure != "" {
 			ir.Failures = append(ir.Failures, Failure{Scenario: res.Scenario, Repeat: res.Repeat, Kind: res.FailureKind, Message: res.Failure})

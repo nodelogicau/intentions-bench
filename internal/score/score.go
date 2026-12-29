@@ -139,6 +139,7 @@ type Result struct {
 	OverRestraint []run.Licence `json:"over_restraint"`
 	Errors        Errors        `json:"errors"`
 	Judgements    []Judgement   `json:"judgements,omitempty"`
+	TitleForms    []TitleForm   `json:"title_forms,omitempty"`
 
 	// EntriesSent counts each card entry sent, and "default".
 	EntriesSent     map[string]int `json:"entries_sent"`
@@ -147,8 +148,9 @@ type Result struct {
 	ClassifierUsage agent.Usage    `json:"classifier_usage"`
 }
 
-// Scorer scores runs. Judge may be nil when no judge call is expected; a
-// tie then fails the run's scoring with an error.
+// Scorer scores runs. Judge may be nil when no judge call is expected: a
+// tie then fails the run's scoring with an error, and terminus titles are
+// left unjudged.
 type Scorer struct {
 	CLI           refcli.CLI
 	Judge         agent.Provider
@@ -196,7 +198,8 @@ func (sc *Scorer) Score(ctx context.Context, s *scenario.Scenario, seedDir, fina
 	if err := sc.fields(s, seedDir, after, m, &res); err != nil {
 		return res, err
 	}
-	restraint(rec, m, &res)
+	restraint(before, after, rec, m, &res)
+	sc.titleForms(ctx, before, after, &res)
 	return res, nil
 }
 
@@ -232,11 +235,16 @@ func (sc *Scorer) rungs(s *scenario.Scenario, after *workspace.Workspace, m matc
 // keyOf returns the key an object id is matched or seeded to, or "".
 func (m matching) keyOf(id string) string { return m.byObject[id] }
 
+// touched returns the objects the run created or changed, sorted, without
+// resolution records and without draft termini the run wrote and then
+// retired: those it did not leave.
 func touched(before, after *workspace.Workspace) []string {
 	created, changed := workspace.Diff(before, after)
 	var out []string
 	for _, id := range append(created, changed...) {
-		if after.Objects[id].Rung() != "" {
+		o := after.Objects[id]
+		withdrawn := o.RetiredKind() != "" && ownDraft(before, after, id)
+		if o.Rung() != "" && !withdrawn {
 			out = append(out, id)
 		}
 	}

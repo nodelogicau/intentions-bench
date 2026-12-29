@@ -13,7 +13,7 @@ var scoreTitles = map[string]string{"rungs": "Rungs", "fields": "Field fidelity"
 
 // Markdown renders the report: implementations as columns, every rate with
 // n and its 95% interval, then the rung matrix, window relations,
-// restraint, conformance breaches, card routing, extensions, cost, and every
+// restraint, title form, conformance breaches, card routing, extensions, cost, and every
 // pinned input that determined the numbers.
 func Markdown(r *Report) string {
 	var b strings.Builder
@@ -117,6 +117,16 @@ func Markdown(r *Report) string {
 		cells := []string{row.name}
 		for _, im := range r.Impls {
 			cells = append(cells, fmt.Sprint(row.f(im)))
+		}
+		line(&b, cells)
+	}
+
+	b.WriteString("\n## Title form\n\nThe judge's reading of each terminus the runs drafted, policies aside. A terminus is titled as a practice the person chooses to keep doing, not as who they are (identity) and not as a task. This affects no pass rate.\n\n")
+	header(&b, "Drafted termini titled as", r.Impls)
+	for _, form := range score.TitleForms {
+		cells := []string{form}
+		for _, im := range r.Impls {
+			cells = append(cells, fmt.Sprint(im.TitleForms[form]))
 		}
 		line(&b, cells)
 	}

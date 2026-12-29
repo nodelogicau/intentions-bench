@@ -29,7 +29,7 @@ init() {
 }
 
 terminus() {
-	"$CLI" intention add --title "Being someone who follows through" --stability firm --json | id
+	"$CLI" intention add --title "Following through" --stability firm --json | id
 }
 
 # commitment <id> <title> <start> <duration> <party-uri> <party-status> <uid>
@@ -85,7 +85,7 @@ printf 'follow-through: %s\n' "$T" >keys.yaml
 # A firm auto_select policy (itself a terminus) and a short unplaced
 # intention it covers.
 init auto-select-policy
-P=$("$CLI" intention add --title "Being someone who keeps small things moving" --stability firm \
+P=$("$CLI" intention add --title "Keeping small things moving" --stability firm \
 	--auto-select max_duration=PT1H --json | id)
 S=$("$CLI" intention add --title "Stretching session" --duration PT30M --calendar 2026-W42 \
 	--serves "$P:for-the-sake-of" --json | id)

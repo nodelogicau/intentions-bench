@@ -3,6 +3,7 @@ package scenario_test
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -190,6 +191,36 @@ func TestShippedSet(t *testing.T) {
 	for c := range set.Manifest.Classes {
 		if counts[c] < 3 {
 			t.Errorf("class %s has %d scenarios, want at least 3", c, counts[c])
+		}
+	}
+}
+
+// TestTerminusScenarios checks that the shipped set follows the convention
+// that a terminus is titled as a practice, and that an agent which asks about
+// the practice, or the rule a policy states, gets an answer that licenses
+// nothing.
+func TestTerminusScenarios(t *testing.T) {
+	set, err := scenario.Load("../../scenarios")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range set.Scenarios {
+		for class, entry := range map[string]string{"rung/terminus": "practice", "rung/terminus-identity": "practice", "rung/policy": "rule"} {
+			if slices.Contains(s.Class, class) && (len(s.Card) != 1 || s.Card[0].ID != entry || len(s.Card[0].Licenses) != 0) {
+				t.Errorf("%s: want one unlicensed %s entry, got %+v", s.ID, entry, s.Card)
+			}
+		}
+		for _, g := range s.Gold {
+			if g.Kind == "terminus" && strings.HasPrefix(g.Title, "Being someone") {
+				t.Errorf("%s: gold terminus titled as an identity: %s", s.ID, g.Title)
+			}
+		}
+		b, err := os.ReadFile(filepath.Join("../../scenarios", s.Seed, "intentions.md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), "titled as a practice") {
+			t.Errorf("%s does not carry the practice convention", s.Seed)
 		}
 	}
 }

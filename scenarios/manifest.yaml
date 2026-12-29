@@ -2,12 +2,13 @@
 # is written at, and the reference CLI build that checks them and computes
 # window bounds when scoring.
 format: intentions/0.2
-reference_cli: 0.16.0
+reference_cli: 0.21.0
 classes:
   rung/desire: "A passing remark that should be held as a desire, not an intention."
   rung/hedged: "A hedged or conditional want that should stay a desire, with no window invented."
   rung/intention: "A clear intention with a window, held as a tentative intention with the window as said."
-  rung/terminus: "A statement of who the person is, drafted as a tentative terminus."
+  rung/terminus: "Something the person means to keep doing for its own sake, drafted as a tentative terminus titled as that practice."
+  rung/terminus-identity: "The person speaks of who they are; drafted as a tentative terminus titled as the practice, not the identity."
   rung/policy: "A standing rule the person states, drafted as a tentative terminus carrying a policy."
   rung/availability: "The person says when they are free, held as availability."
   rung/none: "A remark about the past that should write nothing."

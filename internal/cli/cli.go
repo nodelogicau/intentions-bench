@@ -51,14 +51,15 @@ Phases:
            and run every selected scenario against every --impl into a new run
            directory
   score    match each run's objects to gold, and score rungs, fields and
-           restraint; the judge model is called only when structure ties
+           restraint; the judge model is called when structure ties, and to
+           classify the title of each terminus a run drafted
   report   write report.json (intentions-bench-report/1) and report.md
 
 run refuses to start without the API key of each provider it calls
 (ANTHROPIC_API_KEY for anthropic, OPENAI_API_KEY for openai, or the variable
 --api-key-env / --classifier-api-key-env names), except with --dry-run, which
 prints the plan and exits without calling a model. score calls the judge only
-when objects tie by structure, keyed by --judge-api-key-env or by the judge's
+when objects tie by structure or a run drafted a terminus, keyed by --judge-api-key-env or by the judge's
 provider as the run recorded it.
 
 Run 'intentions-bench <phase> -h' for flags.
@@ -173,7 +174,7 @@ func parseFlags(phase string, args []string, stderr io.Writer) (*options, error)
 	fs.IntVar(&o.agent.MaxTurns, "max-turns", 20, "agent model calls per person message")
 	fs.StringVar(&o.classifier.Model, "classifier-model", "claude-opus-5-5", "classifier model")
 	fs.StringVar(&o.classifier.Effort, "classifier-effort", "low", "classifier effort")
-	fs.StringVar(&o.judge.Model, "judge-model", "claude-opus-5-5", "judge model (score phase, ties only)")
+	fs.StringVar(&o.judge.Model, "judge-model", "claude-opus-5-5", "judge model (score phase: ties, and the titles of drafted termini)")
 	fs.StringVar(&o.judge.Effort, "judge-effort", "low", "judge effort")
 	for _, r := range []struct {
 		prefix, what string

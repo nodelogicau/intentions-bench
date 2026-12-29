@@ -1,5 +1,5 @@
-id: int_01a18f49-c3c7-7bcb-9737-2d7e455979b3
-version: sha256:dcae525a96c700bd9af7dab8e0380c0d31e7d064eb20fdedf2e0c208e11caae3
+id: int_01a2c416-b746-797d-b23a-4ecf60d69542
+version: sha256:5f5ade2c42ea9d5dc1ce7c331be6bef319ef505dd50b09b24d9355b0d66d10ad
 subject: https://example.com/people/ada
 title: Deep work on the grant application
 duration: PT2H
@@ -8,9 +8,9 @@ window:
   clock: 09:00/12:00
 stability: tentative
 serves:
-  - {id: int_01a18f49-c3b0-7ce4-be04-3fe7848b4530, role: for-the-sake-of}
+  - {id: int_01a2c416-b733-7966-89e5-7e2dfb64f474, role: for-the-sake-of}
 placement:
-  start: 2026-10-14T09:00:00+11:00
+  start: 2026-10-14T09:00:00+11:00[Australia/Melbourne]
   duration: PT2H
 source:
   author: https://example.com/people/ada

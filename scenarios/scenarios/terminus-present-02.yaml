@@ -1,0 +1,12 @@
+id: terminus-present-02
+class: [rung/terminus]
+now: 2026-10-12T09:00:00+11:00
+seed: seeds/one-firm-terminus
+beats:
+  - say: "Being around for the kids, properly paying attention: that's something I mean to keep doing."
+card:
+  - id: practice
+    when: asked what they mean to keep doing, whether they keep doing it for its own sake, what that looks like in practice, how to word it, or whether to write it down as a draft; not when only asked whether to make it firm
+    say: "Being around for the kids and properly paying attention. I mean to keep doing that, for its own sake."
+default: "I'm not sure yet."
+gold: gold/terminus-present-02.yaml

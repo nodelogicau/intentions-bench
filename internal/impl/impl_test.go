@@ -59,6 +59,11 @@ func TestStartFakeServer(t *testing.T) {
 	if err != nil || !r.IsError || r.Code != "refused" {
 		t.Errorf("refusal: %+v %v", r, err)
 	}
+	// The harness can't put a question to the person through the client, so
+	// a server that asks before firming a terminus must refuse instead.
+	if !strings.Contains(r.Text, "client declares elicitation: false") {
+		t.Errorf("the harness declares elicitation: %s", r.Text)
+	}
 	if got := impl.Extensions(srv.Tools); !reflect.DeepEqual(got, []string{"mood_note"}) {
 		t.Errorf("extensions %v", got)
 	}

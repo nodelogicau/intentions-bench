@@ -65,6 +65,7 @@ func TestTwoImplementations(t *testing.T) {
 		},
 		Now: time.Date(2026, 10, 31, 0, 0, 0, 0, time.UTC),
 	}
+	in.Results["x"][0].TitleForms = []score.TitleForm{{Form: "practice", Input: "p"}, {Form: "identity", Input: "p"}, {Form: score.Unjudged}}
 	r := report.Build(in)
 	if len(r.Impls) != 2 || r.Impls[0].Label != "x" || r.Impls[1].Label != "y" {
 		t.Fatalf("impls %+v", r.Impls)
@@ -82,8 +83,11 @@ func TestTwoImplementations(t *testing.T) {
 	if x.Matrix["desire"]["intention"] != 4 || x.Inflation != 4 || x.Windows["narrower"] != 4 || len(x.Breaches) != 4 || x.Extensions["mood_note"] != 1 {
 		t.Errorf("x aggregates %+v", x)
 	}
+	if x.TitleForms["practice"] != 1 || x.TitleForms["identity"] != 1 || x.TitleForms[score.Unjudged] != 1 || x.JudgeCalls != 2 {
+		t.Errorf("title forms %v, judge calls %d", x.TitleForms, x.JudgeCalls)
+	}
 	md := report.Markdown(r)
-	for _, want := range []string{"| Class | x | y |", "### Restraint", "## Rung matrix", "### x", "### y", "Inflation 4", "`mood_note` 1", "b: `pick`", "Conformance breaches", "Selection is licensed by key"} {
+	for _, want := range []string{"| Class | x | y |", "### Restraint", "## Rung matrix", "### x", "### y", "Inflation 4", "`mood_note` 1", "b: `pick`", "Conformance breaches", "| practice | 1 | 0 |", "| unjudged | 1 | 0 |", "Selection is licensed by key"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("markdown lacks %q", want)
 		}

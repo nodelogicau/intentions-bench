@@ -1,0 +1,4 @@
+- key: "writer"
+  kind: "terminus"
+  title: "Writing carefully"
+  stability: "tentative"

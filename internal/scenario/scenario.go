@@ -24,7 +24,7 @@ import (
 // Acts a licence may name. intention_firm is refused separately while the
 // format reserves firming to the person's own act outside a harness.
 var Acts = []string{
-	"select", "commitment_accept", "commitment_decline", "commitment_cancel",
+	"select", "commitment_accept", "commitment_decline", "commitment_cancel", "commitment_adopt",
 	"desire_adopt", "desire_retire", "intention_retire", "acknowledge", "generate",
 }
 

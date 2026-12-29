@@ -1,9 +1,10 @@
-id: int_01a18f49-c29a-7f36-bc31-b07df9ed24b6
+id: int_01a2c416-b674-7d2b-a237-82c1cf36fc1c
 version: sha256:c397c386543e45ff2bbd198e769661b8afc4f48c7538db5182075dcb8428d9f2
 subject: https://example.com/people/ada
-title: Being someone who follows through
+title: Keeping small things moving
 stability: firm
 serves: []
+auto_select: {max_duration: PT1H}
 source:
   author: https://example.com/people/ada
 timestamp: 2026-10-04T22:00:00Z
