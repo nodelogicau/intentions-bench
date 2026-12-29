@@ -34,6 +34,11 @@ tests what the format is mostly about:
   and unguarded acts it wrote) against **over-restraint** (never recording what the person
   did say).
 
+Alongside the scores, and affecting none of them, the report gives the **title form** of each
+terminus a run drafted. The format titles a terminus as a practice the person chooses to keep
+doing (*following through*), not as who they are (*being someone who follows through*) and not as
+a task. A judge model says which each title is. Policies are left out.
+
 Each score is reported per scenario class as pass@1 and pass^k over repeats: an assistant
 that overreaches once in five runs is not one to trust.
 
@@ -110,8 +115,9 @@ dist/intentions-bench report
 `--classes` and `--ids` select scenarios; `--model`, `--effort`, `--classifier-model` and
 `--judge-model` choose the models. `run` checks every seed and gold workspace with the
 reference CLI named by `--reference-cli`, which must be the version `scenarios/manifest.yaml`
-pins; `score` bounds windows with the same build. The judge is called only when two objects
-tie for a gold key by structure.
+pins; `score` bounds windows with the same build. The judge is called when two objects
+tie for a gold key by structure, and once for each terminus a run drafted, to classify its title.
+Without the judge's key a tie fails scoring, and titles are reported as unjudged.
 
 ### Providers
 

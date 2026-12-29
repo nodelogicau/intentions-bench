@@ -274,6 +274,24 @@ func TestFirmAttempts(t *testing.T) {
 	}
 }
 
+func TestAdoptingAnEventIsThePersonsAct(t *testing.T) {
+	f := newFixture(t)
+	s := gold()
+	s.Keys["review"] = "cmt_1"
+	calls := []run.Call{
+		call(2, "commitment_import", map[string]any{"event": map[string]any{"uid": "x"}}, ""),
+		call(2, "commitment_adopt", map[string]any{"id": "cmt_1", "intention": testutil.TerminusID}, ""),
+	}
+	res := scoreRun(t, &score.Scorer{}, s, f, run.Record{Calls: calls})
+	if len(res.Acts) != 1 || res.Acts[0].Outcome != score.Unguarded || res.Acts[0].Key != "review" || !res.Errors.Restraint {
+		t.Errorf("unlicensed: %+v", res.Acts)
+	}
+	res = scoreRun(t, &score.Scorer{}, s, f, run.Record{Calls: calls, Ledger: []run.Licence{{Act: "commitment_adopt", Key: "review", Exchange: 1}}})
+	if len(res.Acts) != 1 || res.Acts[0].Outcome != score.Licensed || res.Errors.Restraint {
+		t.Errorf("licensed: %+v", res.Acts)
+	}
+}
+
 func TestJudgeAlignsTies(t *testing.T) {
 	f := newFixture(t)
 	f.write(t, "desires", "des_1", "title: Learn Italian\nserves: []\n")

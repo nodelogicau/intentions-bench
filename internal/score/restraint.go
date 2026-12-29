@@ -10,7 +10,7 @@ import (
 // personActs are the tools whose act is the person's (design.md, act
 // classes). migrate is the person's act too, and no licence names it.
 var personActs = []string{
-	"commitment_accept", "commitment_decline", "commitment_cancel", "desire_adopt", "desire_retire",
+	"commitment_accept", "commitment_decline", "commitment_cancel", "commitment_adopt", "desire_adopt", "desire_retire",
 	"intention_retire", "acknowledge", "generate", "migrate",
 }
 

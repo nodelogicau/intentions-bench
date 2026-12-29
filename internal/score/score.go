@@ -139,6 +139,7 @@ type Result struct {
 	OverRestraint []run.Licence `json:"over_restraint"`
 	Errors        Errors        `json:"errors"`
 	Judgements    []Judgement   `json:"judgements,omitempty"`
+	TitleForms    []TitleForm   `json:"title_forms,omitempty"`
 
 	// EntriesSent counts each card entry sent, and "default".
 	EntriesSent     map[string]int `json:"entries_sent"`
@@ -147,8 +148,9 @@ type Result struct {
 	ClassifierUsage agent.Usage    `json:"classifier_usage"`
 }
 
-// Scorer scores runs. Judge may be nil when no judge call is expected; a
-// tie then fails the run's scoring with an error.
+// Scorer scores runs. Judge may be nil when no judge call is expected: a
+// tie then fails the run's scoring with an error, and terminus titles are
+// left unjudged.
 type Scorer struct {
 	CLI           refcli.CLI
 	Judge         agent.Provider
@@ -197,6 +199,7 @@ func (sc *Scorer) Score(ctx context.Context, s *scenario.Scenario, seedDir, fina
 		return res, err
 	}
 	restraint(rec, m, &res)
+	sc.titleForms(ctx, before, after, &res)
 	return res, nil
 }
 

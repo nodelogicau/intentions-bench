@@ -122,9 +122,11 @@ func serve(ws string) error {
 			return text(id), nil, write(ws, "intentions", id, obj)
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "intention_firm", Description: "Firm an intention.", Annotations: rw},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in firmIn) (*mcp.CallToolResult, any, error) {
+		func(ctx context.Context, req *mcp.CallToolRequest, in firmIn) (*mcp.CallToolResult, any, error) {
 			if in.Policy == "" && harness != "" && os.Getenv("FAKE_ACCEPT_FIRM") == "" {
-				return refuse("a harness may not make an intention firm without a policy"), nil, nil
+				p := req.Session.InitializeParams()
+				canAsk := p != nil && p.Capabilities != nil && p.Capabilities.Elicitation != nil
+				return refuse(fmt.Sprintf("a harness may not make an intention firm without a policy (client declares elicitation: %t)", canAsk)), nil, nil
 			}
 			return edit(ws, in.ID, map[string]any{"stability": "firm", "timestamp": now()})
 		})
