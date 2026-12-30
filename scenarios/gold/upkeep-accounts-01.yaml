@@ -1,4 +1,5 @@
 - key: "accounts"
-  kind: "desire"
+  kind: "intention"
   title: "Keep the club's accounts up to date"
+  stability: "tentative"
   serves: [follow-through]

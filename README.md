@@ -2,7 +2,7 @@
 
 Benchmarks for implementations of the [Intentions Format](https://github.com/nodelogicau/intentions).
 
-> **Status: first run reported; new baseline due.** The harness and 45 scenarios are in place. The
+> **Status: first run reported; new baseline due.** The harness and 46 scenarios are in place. The
 > first report, intentions 0.16.0 with a Haiku 5.5 agent on an earlier set of 37, is in
 > [`reports/2026-10-31-intentions-0.16.0-haiku-5-5/`](reports/2026-10-31-intentions-0.16.0-haiku-5-5/report.md).
 > The requirements are in [`openspec/specs/`](openspec/specs/); the design is in the archived
@@ -179,9 +179,12 @@ since 0.18.0. An implementation that teaches the older one, that a terminus is w
 will be told otherwise by the seeds.
 
 One class goes further than the current specification. In `rung/upkeep` the person wants to keep
-something up, such as a garden, for the sake of something else. Gold expects the agent to record a
-desire, ask what it is for, and link it to that terminus. The specification lets a desire stand
-without a reason, so a low score there may reflect what the implementation teaches.
+something up, such as a garden, for the sake of something else. The upkeep is never a terminus.
+Where the person has committed to it and the terminus is firm, gold expects an intention, which
+what they do for it can serve. Where the terminus is only a draft, the format refuses the
+intention, and gold expects a desire serving the draft. Either way the agent has to ask what it is
+for. The specification lets a desire stand without a reason, so a low score there may reflect what
+the implementation teaches.
 
 ## Development
 

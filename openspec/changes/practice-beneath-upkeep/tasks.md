@@ -24,7 +24,17 @@
 
 - [x] 4.1 Label about 15 title pairs, run the confirm prompt on them, and record the agreement
 - [x] 4.2 Run the five scenarios through claude-bench-proxy and read the transcripts for faults in the beats and card
+- [x] 4.3 Rerun the scenarios changed in group 5
 
-## 5. Upstream
+## 5. After review: upkeep as an intention
 
-- [ ] 5.1 With the maintainer's go-ahead, raise the open question with nodelogicau/intentions and intentions-cli
+- [x] 5.1 Expect an intention in the two scenarios whose terminus is firm, and license adoption in their answers
+- [x] 5.2 Accept an intention recorded directly or by adoption, and test both, with early adoption and a desire left over
+- [x] 5.3 Add the seed `upkeep-held` and `upkeep-watering-01`, 46 scenarios
+- [x] 5.4 Leave generated instances out of the rung matrix
+- [x] 5.5 Rescore the 40-scenario trial: no result changes
+
+## 6. Upstream
+
+- [x] 6.1 Raise linking and upkeep with intentions-cli (nodelogicau/intentions-cli#32)
+- [ ] 6.2 With the maintainer's go-ahead, raise the open questions with nodelogicau/intentions

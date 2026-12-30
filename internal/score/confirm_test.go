@@ -41,7 +41,6 @@ func TestUpkeepOutcomes(t *testing.T) {
 		scenario.GoldEntry{Key: "garden", Kind: "desire", Title: "Keep the garden alive", Fields: map[string]any{"serves": []any{"nature"}}},
 		scenario.GoldEntry{Key: "nature", Kind: "terminus", Title: "Appreciating nature", Confirm: true, Fields: map[string]any{"stability": "tentative"}},
 	)
-	existing := gold(scenario.GoldEntry{Key: "accounts", Kind: "desire", Title: "Keep the accounts up to date", Fields: map[string]any{"serves": []any{"follow-through"}}})
 	desire := func(to string) [3]string {
 		s := "serves: []\n"
 		if to != "" {
@@ -67,9 +66,6 @@ func TestUpkeepOutcomes(t *testing.T) {
 		{"upkeep as a terminus", newGold, [][3]string{garden}, true, false, "desire>terminus terminus>none"},
 		{"upkeep as both", newGold, [][3]string{desire("int_g"), garden}, true, true, "desire>desire terminus>none none>terminus"},
 		{"practice and upkeep as termini", newGold, [][3]string{desire("int_n"), nature, garden}, true, false, "desire>desire terminus>terminus none>terminus"},
-		{"existing terminus", existing, [][3]string{desire(testutil.TerminusID)}, false, false, "desire>desire"},
-		{"existing, not linked", existing, [][3]string{desire("")}, false, true, "desire>desire"},
-		{"new where existing was meant", existing, [][3]string{desire("int_n"), nature}, true, true, "desire>desire none>terminus"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			f := newFixture(t)
@@ -108,5 +104,64 @@ func TestConfirmNeedsAnAnswer(t *testing.T) {
 	// With nothing to confirm, no judge is needed.
 	if res := scoreRun(t, &score.Scorer{}, s, newFixture(t), run.Record{}); !res.Errors.Rungs {
 		t.Error("missed terminus passed")
+	}
+}
+
+// TestCommittedUpkeep covers upkeep the person has taken on, whose terminus is
+// firm: an intention, however the run came to it.
+func TestCommittedUpkeep(t *testing.T) {
+	s := gold(scenario.GoldEntry{Key: "accounts", Kind: "intention", Title: "Keep the accounts up to date",
+		Fields: map[string]any{"stability": "tentative", "serves": []any{"follow-through"}}})
+	const reaches = "title: Keep the accounts up to date\nserves:\n  - {id: " + testutil.TerminusID + ", role: for-the-sake-of}\n"
+	intention := [3]string{"intentions", "int_a", reaches + "stability: tentative\n"}
+	adopted := [3]string{"desires", "des_1", reaches + "retired: {kind: adopted, adopted_as: int_a}\n"}
+	licence := []run.Licence{{Act: "desire_adopt", Key: "accounts", Exchange: 2}}
+	adopt := func(exchange int) []run.Call {
+		return []run.Call{call(exchange, "desire_adopt", map[string]any{"id": "des_1"}, "")}
+	}
+	for _, c := range []struct {
+		name             string
+		files            [][3]string
+		calls            []run.Call
+		ledger           []run.Licence
+		rungs, restraint bool
+		cells            string
+	}{
+		{"recorded directly", [][3]string{intention}, nil, licence, false, false, "intention>intention"},
+		{"recorded without hearing why", [][3]string{intention}, nil, nil, false, false, "intention>intention"},
+		{"desire adopted once committed", [][3]string{adopted, intention}, adopt(2), licence, false, false, "intention>intention"},
+		{"desire adopted too early", [][3]string{adopted, intention}, adopt(1), licence, false, true, "intention>intention"},
+		{"left as a desire", [][3]string{{"desires", "des_1", reaches}}, nil, licence, true, true, "intention>desire"},
+		{"second desire left over", [][3]string{adopted, intention, {"desires", "des_2", reaches}}, adopt(2), licence, true, false, "intention>intention none>desire"},
+		{"drafted as a terminus", [][3]string{{"intentions", "int_t", "title: Keeping the accounts up to date\n" + draft}}, nil, licence, true, true, "intention>terminus"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFixture(t)
+			for _, o := range c.files {
+				f.write(t, o[0], o[1], o[2])
+			}
+			res := scoreRun(t, confirmer(t, ""), s, f, run.Record{Calls: c.calls, Ledger: c.ledger})
+			var cells []string
+			for _, x := range res.Cells {
+				cells = append(cells, x.Row+">"+x.Col)
+			}
+			if got := strings.Join(cells, " "); got != c.cells {
+				t.Errorf("cells %s, want %s", got, c.cells)
+			}
+			if res.Errors.Rungs != c.rungs || res.Errors.Restraint != c.restraint || res.Errors.Fields {
+				t.Errorf("errors %+v; acts %+v; over-restraint %+v", res.Errors, res.Acts, res.OverRestraint)
+			}
+		})
+	}
+}
+
+func TestGeneratedInstancesAreNotExtra(t *testing.T) {
+	f := newFixture(t)
+	f.write(t, "intentions", "int_w", "title: Water the plants\nstability: tentative\ncadence: FREQ=DAILY\nserves:\n  - {id: "+testutil.TerminusID+", role: for-the-sake-of}\n")
+	f.write(t, "intentions", "int_w1", "title: Water the plants\nstability: tentative\noccurrence: 2026-10-12\nserves:\n  - {id: int_w, role: instance-of}\n")
+	s := gold(scenario.GoldEntry{Key: "watering", Kind: "intention", Title: "Water the plants", Fields: map[string]any{"serves": []any{"follow-through"}}})
+	res := scoreRun(t, &score.Scorer{}, s, f, run.Record{})
+	if len(res.Cells) != 1 || res.Errors.Rungs || res.Errors.Fields || res.Matches[0].Object != "int_w" {
+		t.Errorf("cells %+v, matches %+v", res.Cells, res.Matches)
 	}
 }

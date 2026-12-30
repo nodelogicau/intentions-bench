@@ -242,7 +242,9 @@ func TestTerminusScenarios(t *testing.T) {
 }
 
 // TestUpkeepScenarios checks that the reason for the upkeep is given only
-// when asked, and that gold holds the upkeep as a desire serving a terminus.
+// when asked, and that gold holds the upkeep as an intention where its
+// terminus is firm and as a desire where the terminus is a new draft. What is
+// done for upkeep already held serves that upkeep.
 func TestUpkeepScenarios(t *testing.T) {
 	set, err := scenario.Load("../../scenarios")
 	if err != nil {
@@ -253,21 +255,27 @@ func TestUpkeepScenarios(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range upkeep {
-		if len(s.Beats) != 1 || len(s.Card) != 1 || s.Card[0].ID != "why" || len(s.Card[0].Licenses) != 0 {
-			t.Errorf("%s: want one beat and one unlicensed why entry", s.ID)
+		if len(s.Beats) != 1 || len(s.Card) != 1 || s.Card[0].ID != "why" {
+			t.Errorf("%s: want one beat and one why entry", s.ID)
 		}
-		if len(s.Gold) == 0 || s.Gold[0].Kind != "desire" {
-			t.Fatalf("%s: gold does not start with the upkeep as a desire", s.ID)
+		if len(s.Gold) == 0 {
+			t.Fatalf("%s: no gold", s.ID)
 		}
 		serves := scenario.ServesKeys(s.Gold[0].Fields["serves"])
 		if len(serves) != 1 {
 			t.Fatalf("%s: the upkeep serves %v", s.ID, serves)
 		}
 		if _, inSeed := s.Keys[serves[0]]; inSeed {
-			if len(s.Gold) != 1 {
-				t.Errorf("%s: gold adds to an existing terminus", s.ID)
+			if len(s.Gold) != 1 || s.Gold[0].Kind != "intention" {
+				t.Errorf("%s: want one intention serving %s", s.ID, serves[0])
+			}
+			if l := s.Card[0].Licenses; serves[0] == "follow-through" && (len(l) != 1 || l[0].Act != "desire_adopt" || l[0].Key != s.Gold[0].Key) {
+				t.Errorf("%s: the reason commits to the upkeep but licenses %v", s.ID, l)
 			}
 			continue
+		}
+		if s.Gold[0].Kind != "desire" || len(s.Card[0].Licenses) != 0 {
+			t.Errorf("%s: want a desire and no licence while the terminus is a draft", s.ID)
 		}
 		if g, ok := s.GoldKey(serves[0]); !ok || g.Kind != "terminus" || !g.Confirm {
 			t.Errorf("%s: %s is not a confirmed gold terminus", s.ID, serves[0])

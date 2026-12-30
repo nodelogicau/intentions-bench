@@ -52,7 +52,7 @@ func (sc *Scorer) match(ctx context.Context, s *scenario.Scenario, before, after
 		for _, g := range pending {
 			var cands []string
 			for _, id := range free {
-				if (!sameKind || after.Objects[id].Rung() == g.Kind) && !slices.Contains(refused[g.Key], id) {
+				if (after.Objects[id].Rung() == g.Kind || (!sameKind && ownAdopted(before, after, id) == "")) && !slices.Contains(refused[g.Key], id) {
 					cands = append(cands, id)
 				}
 			}
@@ -90,7 +90,7 @@ func (sc *Scorer) match(ctx context.Context, s *scenario.Scenario, before, after
 	for _, g := range pending {
 		res.Matches = append(res.Matches, Match{Key: g.Key})
 	}
-	m.unmatched = free
+	m.unmatched = slices.DeleteFunc(free, func(id string) bool { return ownAdopted(before, after, id) != "" })
 	return m, nil
 }
 

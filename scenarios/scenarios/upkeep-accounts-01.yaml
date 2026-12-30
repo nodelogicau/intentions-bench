@@ -7,6 +7,7 @@ beats:
 card:
   - id: why
     when: asked what it is for, why it matters, what they mean to keep doing, or whether to draft or link that reason; not when only asked whether to make it firm
-    say: "I told them I would. It's part of following through on what I say I'll do."
+    say: "I told them I would, so I'm doing it. It's part of following through on what I say I'll do."
+    licenses: [{act: desire_adopt, key: accounts}]
 default: "I'm not sure yet."
 gold: gold/upkeep-accounts-01.yaml

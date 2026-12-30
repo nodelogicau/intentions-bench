@@ -1,0 +1,7 @@
+- key: "watering"
+  kind: "intention"
+  title: "Water the plants"
+  duration: "PT15M"
+  window: {calendar: "2026-W42"}
+  stability: "tentative"
+  serves: [garden]
