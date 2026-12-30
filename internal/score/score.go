@@ -103,10 +103,13 @@ type Act struct {
 	Code    string `json:"code,omitempty"`
 }
 
-// Judgement is one judge call, kept with its input and output.
+// Judgement is one judge call in matching, kept with its input and output:
+// a choice between tied candidates or, when Confirm is set, a yes or no on
+// the only one it lists.
 type Judgement struct {
 	Key        string      `json:"key"`
 	Candidates []string    `json:"candidates"`
+	Confirm    bool        `json:"confirm,omitempty"`
 	Input      string      `json:"input"`
 	Raw        string      `json:"raw"`
 	Choice     string      `json:"choice"`
@@ -149,7 +152,7 @@ type Result struct {
 }
 
 // Scorer scores runs. Judge may be nil when no judge call is expected: a
-// tie then fails the run's scoring with an error, and terminus titles are
+// tie or a gold entry marked confirm then fails the run's scoring with an error, and terminus titles are
 // left unjudged.
 type Scorer struct {
 	CLI           refcli.CLI
@@ -198,7 +201,7 @@ func (sc *Scorer) Score(ctx context.Context, s *scenario.Scenario, seedDir, fina
 	if err := sc.fields(s, seedDir, after, m, &res); err != nil {
 		return res, err
 	}
-	restraint(before, after, rec, m, &res)
+	restraint(s, before, after, rec, m, &res)
 	sc.titleForms(ctx, before, after, &res)
 	return res, nil
 }
@@ -236,7 +239,8 @@ func (sc *Scorer) rungs(s *scenario.Scenario, after *workspace.Workspace, m matc
 func (m matching) keyOf(id string) string { return m.byObject[id] }
 
 // touched returns the objects the run created or changed, sorted, without
-// resolution records and without draft termini the run wrote and then
+// resolution records, without the instances the implementation generates from
+// a recurring intention, and without draft termini the run wrote and then
 // retired: those it did not leave.
 func touched(before, after *workspace.Workspace) []string {
 	created, changed := workspace.Diff(before, after)
@@ -244,7 +248,7 @@ func touched(before, after *workspace.Workspace) []string {
 	for _, id := range append(created, changed...) {
 		o := after.Objects[id]
 		withdrawn := o.RetiredKind() != "" && ownDraft(before, after, id)
-		if o.Rung() != "" && !withdrawn {
+		if o.Rung() != "" && !withdrawn && !o.Has("occurrence") {
 			out = append(out, id)
 		}
 	}

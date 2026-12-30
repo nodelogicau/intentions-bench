@@ -1,0 +1,5 @@
+- key: "rota"
+  kind: "intention"
+  title: "Keep up with the recycling rota"
+  stability: "tentative"
+  serves: [follow-through]

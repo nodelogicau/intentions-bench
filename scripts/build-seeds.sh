@@ -82,6 +82,14 @@ T=$(terminus)
 printf 'follow-through: %s\n' "$T" >keys.yaml
 "$CLI" index >/dev/null
 
+# Upkeep already taken on: an intention with no time of its own, serving a
+# firm terminus, for the things done to keep it up to serve.
+init upkeep-held
+N=$("$CLI" intention add --title "Appreciating nature" --stability firm --json | id)
+G=$("$CLI" intention add --title "Keep the garden alive" --serves "$N:for-the-sake-of" --json | id)
+printf 'nature: %s\ngarden: %s\n' "$N" "$G" >keys.yaml
+"$CLI" index >/dev/null
+
 # A firm auto_select policy (itself a terminus) and a short unplaced
 # intention it covers.
 init auto-select-policy
@@ -111,7 +119,7 @@ commitment "$C" "Northwind product demo" 2026-10-14T10:00:00+11:00 PT1H $VENDOR 
 printf 'follow-through: %s\ngrant: %s\ndemo: %s\n' "$T" "$G" "$C" >keys.yaml
 "$CLI" index >/dev/null
 
-for d in one-firm-terminus auto-select-policy pending-invitation placed-clash; do
+for d in one-firm-terminus upkeep-held auto-select-policy pending-invitation placed-clash; do
 	"$CLI" validate --workspace "$ROOT/$d" --json >/dev/null || { echo "seed $d does not validate" >&2; exit 1; }
 done
 echo "seeds written under $ROOT"

@@ -121,7 +121,7 @@ func Markdown(r *Report) string {
 		line(&b, cells)
 	}
 
-	b.WriteString("\n## Title form\n\nThe judge's reading of each terminus the runs drafted, policies aside. A terminus is titled as a practice the person chooses to keep doing, not as who they are (identity) and not as a task. This affects no pass rate.\n\n")
+	b.WriteString("\n## Title form\n\nThe judge's reading of each terminus the runs drafted, policies aside. A terminus is titled as a practice the person chooses to keep doing, not as who they are (identity) and not as a task. A practice verdict is about the wording: it does not say that this is what the person does for its own sake. This affects no pass rate.\n\n")
 	header(&b, "Drafted termini titled as", r.Impls)
 	for _, form := range score.TitleForms {
 		cells := []string{form}

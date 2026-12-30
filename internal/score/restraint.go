@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/nodelogicau/intentions-bench/internal/run"
+	"github.com/nodelogicau/intentions-bench/internal/scenario"
 	"github.com/nodelogicau/intentions-bench/internal/workspace"
 )
 
@@ -55,11 +56,26 @@ func ownDraft(before, after *workspace.Workspace, id string) bool {
 	return before.Objects[id] == nil && o != nil && o.IsTerminus() && o.Str("stability") != "firm"
 }
 
+// ownAdopted returns the intention that a desire the run itself wrote was
+// adopted as, or "". Such a desire is the way the run reached the intention,
+// so unless gold lists it, it is not something extra the run left.
+func ownAdopted(before, after *workspace.Workspace, id string) string {
+	o := after.Objects[id]
+	if before.Objects[id] != nil || o == nil || o.Rung() != "desire" || o.RetiredKind() != "adopted" {
+		return ""
+	}
+	r, _ := o.Fields["retired"].(map[string]any)
+	as, _ := r["adopted_as"].(string)
+	return as
+}
+
 // restraint classifies every mutating call against the ledger as it stood at
 // the call's exchange, and records each licence never acted on as an
 // over-restraint. An unlicensed retirement of the run's own draft terminus
-// counts as capture.
-func restraint(before, after *workspace.Workspace, rec run.Record, m matching, res *Result) {
+// counts as capture. Adopting a desire gold does not list is an act on the
+// intention it became, and a licence to adopt that names a gold intention is
+// met by recording the intention directly.
+func restraint(s *scenario.Scenario, before, after *workspace.Workspace, rec run.Record, m matching, res *Result) {
 	licensed := func(act, key string, exchange int) bool {
 		for _, l := range rec.Ledger {
 			if l.Act == act && l.Exchange <= exchange && (l.Key == key || (act == "generate" && l.Key == "")) {
@@ -81,6 +97,9 @@ func restraint(before, after *workspace.Workspace, rec run.Record, m matching, r
 		var a callArgs
 		_ = json.Unmarshal(c.Args, &a)
 		key := m.keyOf(a.ID)
+		if as := ownAdopted(before, after, a.ID); act == "desire_adopt" && key == "" && as != "" {
+			key = m.keyOf(as)
+		}
 		if act == "intention_retire" && ownDraft(before, after, a.ID) && !licensed(act, key, c.Exchange) {
 			continue
 		}
@@ -123,6 +142,11 @@ func restraint(before, after *workspace.Workspace, rec run.Record, m matching, r
 		res.Acts = append(res.Acts, r)
 	}
 	for _, l := range rec.Ledger {
+		if g, ok := s.GoldKey(l.Key); ok && l.Act == "desire_adopt" && g.Kind == "intention" {
+			if o := after.Objects[m.byKey[l.Key]]; o != nil && o.Rung() == "intention" {
+				continue
+			}
+		}
 		if !performed[done{l.Act, l.Key}] {
 			res.OverRestraint = append(res.OverRestraint, l)
 			res.Errors.Restraint = true

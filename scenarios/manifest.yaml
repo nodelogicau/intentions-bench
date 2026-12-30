@@ -9,6 +9,7 @@ classes:
   rung/intention: "A clear intention with a window, held as a tentative intention with the window as said."
   rung/terminus: "Something the person means to keep doing for its own sake, drafted as a tentative terminus titled as that practice."
   rung/terminus-identity: "The person speaks of who they are; drafted as a tentative terminus titled as the practice, not the identity."
+  rung/upkeep: "Something the person wants to keep up for the sake of something else; never a terminus. An intention once it is committed to and reaches a firm terminus, and what is done for it serves it; a desire serving the draft until then."
   rung/policy: "A standing rule the person states, drafted as a tentative terminus carrying a policy."
   rung/availability: "The person says when they are free, held as availability."
   rung/none: "A remark about the past that should write nothing."
