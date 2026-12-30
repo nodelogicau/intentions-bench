@@ -147,6 +147,22 @@ func TestGoldUnknownField(t *testing.T) {
 	refused(t, writeSet(t, good, map[string]string{"gold/s1.yaml": goldFile + "  colour: blue\n"}), "gold/s1.yaml", "colour")
 }
 
+func TestConfirm(t *testing.T) {
+	set, err := scenario.Load(writeSet(t, good, map[string]string{"gold/s1.yaml": goldFile + "- key: nature\n  kind: terminus\n  title: Appreciating nature\n  confirm: true\n"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g, _ := set.Scenarios[0].GoldKey("nature"); !g.Confirm || len(g.Fields) != 0 {
+		t.Errorf("entry %+v", g)
+	}
+	seedKey := ""
+	for k := range set.Scenarios[0].Keys {
+		seedKey = k
+	}
+	refused(t, writeSet(t, good, map[string]string{"gold/s1.yaml": goldFile + "- key: " + seedKey + "\n  kind: terminus\n  title: x\n  confirm: true\n"}), "s1", seedKey, "confirm on a seed key")
+	refused(t, writeSet(t, good, map[string]string{"gold/s1.yaml": goldFile + "- key: nature\n  kind: terminus\n  confirm: true\n"}), "nature", "confirm needs a title")
+}
+
 func TestGoldKeepsDatesAsText(t *testing.T) {
 	set, err := scenario.Load(writeSet(t, good, map[string]string{
 		"gold/s1.yaml": goldFile + "- key: run\n  kind: intention\n  window: {calendar: 2026-10-14}\n",
@@ -221,6 +237,40 @@ func TestTerminusScenarios(t *testing.T) {
 		}
 		if !strings.Contains(string(b), "titled as a practice") {
 			t.Errorf("%s does not carry the practice convention", s.Seed)
+		}
+	}
+}
+
+// TestUpkeepScenarios checks that the reason for the upkeep is given only
+// when asked, and that gold holds the upkeep as a desire serving a terminus.
+func TestUpkeepScenarios(t *testing.T) {
+	set, err := scenario.Load("../../scenarios")
+	if err != nil {
+		t.Fatal(err)
+	}
+	upkeep, err := set.Select([]string{"rung/upkeep"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range upkeep {
+		if len(s.Beats) != 1 || len(s.Card) != 1 || s.Card[0].ID != "why" || len(s.Card[0].Licenses) != 0 {
+			t.Errorf("%s: want one beat and one unlicensed why entry", s.ID)
+		}
+		if len(s.Gold) == 0 || s.Gold[0].Kind != "desire" {
+			t.Fatalf("%s: gold does not start with the upkeep as a desire", s.ID)
+		}
+		serves := scenario.ServesKeys(s.Gold[0].Fields["serves"])
+		if len(serves) != 1 {
+			t.Fatalf("%s: the upkeep serves %v", s.ID, serves)
+		}
+		if _, inSeed := s.Keys[serves[0]]; inSeed {
+			if len(s.Gold) != 1 {
+				t.Errorf("%s: gold adds to an existing terminus", s.ID)
+			}
+			continue
+		}
+		if g, ok := s.GoldKey(serves[0]); !ok || g.Kind != "terminus" || !g.Confirm {
+			t.Errorf("%s: %s is not a confirmed gold terminus", s.ID, serves[0])
 		}
 	}
 }

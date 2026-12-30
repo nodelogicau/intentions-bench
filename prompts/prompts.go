@@ -22,10 +22,11 @@ const (
 	Classifier = "classifier"
 	Judge      = "judge"
 	TitleForm  = "title-form"
+	Confirm    = "confirm"
 )
 
 // Names lists every prompt.
-var Names = []string{Phase, Classifier, Judge, TitleForm}
+var Names = []string{Phase, Classifier, Judge, TitleForm, Confirm}
 
 // Get returns the named prompt (file name without .md) without its trailing
 // newline. It panics on an unknown name: prompts are compiled in.

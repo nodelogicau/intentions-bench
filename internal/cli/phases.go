@@ -55,7 +55,7 @@ func printPlan(w io.Writer, o *options, set *scenario.Set, sel []*scenario.Scena
 	fmt.Fprintf(w, "  agent: %s\n    %d to %d model calls over %d scenario runs\n",
 		describeRole(roles[0]), msgsMin*scale, msgsMax*o.agent.MaxTurns*scale, runs)
 	fmt.Fprintf(w, "  classifier: %s\n    up to %d model calls\n", describeRole(roles[1]), msgsMax*scale)
-	fmt.Fprintf(w, "  judge: %s\n    called by score when structure ties, and once per terminus drafted\n", describeRole(role{"judge", o.judge, o.judgeKeyEnv}))
+	fmt.Fprintf(w, "  judge: %s\n    called by score when structure ties, to confirm matches gold marks, and once per terminus drafted\n", describeRole(role{"judge", o.judge, o.judgeKeyEnv}))
 }
 
 func runRun(ctx context.Context, o *options, d Deps) error {
@@ -247,7 +247,7 @@ func runScore(ctx context.Context, o *options, d Deps) error {
 			return err
 		}
 	} else {
-		fmt.Fprintf(d.Stderr, "note: %s is not set; a run whose objects tie by structure cannot be judged and will fail scoring, and terminus titles will be left unjudged\n", keyEnv)
+		fmt.Fprintf(d.Stderr, "note: %s is not set; a run whose objects tie by structure, or whose gold needs a match confirmed, cannot be judged and will fail scoring, and terminus titles will be left unjudged\n", keyEnv)
 	}
 	byID := map[string]*scenario.Scenario{}
 	for _, s := range l.scenarios {

@@ -103,10 +103,13 @@ type Act struct {
 	Code    string `json:"code,omitempty"`
 }
 
-// Judgement is one judge call, kept with its input and output.
+// Judgement is one judge call in matching, kept with its input and output:
+// a choice between tied candidates or, when Confirm is set, a yes or no on
+// the only one it lists.
 type Judgement struct {
 	Key        string      `json:"key"`
 	Candidates []string    `json:"candidates"`
+	Confirm    bool        `json:"confirm,omitempty"`
 	Input      string      `json:"input"`
 	Raw        string      `json:"raw"`
 	Choice     string      `json:"choice"`
@@ -149,7 +152,7 @@ type Result struct {
 }
 
 // Scorer scores runs. Judge may be nil when no judge call is expected: a
-// tie then fails the run's scoring with an error, and terminus titles are
+// tie or a gold entry marked confirm then fails the run's scoring with an error, and terminus titles are
 // left unjudged.
 type Scorer struct {
 	CLI           refcli.CLI

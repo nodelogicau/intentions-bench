@@ -1,0 +1,9 @@
+- key: "piano"
+  kind: "desire"
+  title: "Keep the piano in tune"
+  serves: [piano-for]
+- key: "piano-for"
+  kind: "terminus"
+  title: "Making music"
+  stability: "tentative"
+  confirm: true

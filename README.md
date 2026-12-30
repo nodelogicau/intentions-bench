@@ -2,7 +2,7 @@
 
 Benchmarks for implementations of the [Intentions Format](https://github.com/nodelogicau/intentions).
 
-> **Status: first run reported; new baseline due.** The harness and 40 scenarios are in place. The
+> **Status: first run reported; new baseline due.** The harness and 45 scenarios are in place. The
 > first report, intentions 0.16.0 with a Haiku 5.5 agent on an earlier set of 37, is in
 > [`reports/2026-10-31-intentions-0.16.0-haiku-5-5/`](reports/2026-10-31-intentions-0.16.0-haiku-5-5/report.md).
 > The requirements are in [`openspec/specs/`](openspec/specs/); the design is in the archived
@@ -120,7 +120,10 @@ dist/intentions-bench report
 reference CLI named by `--reference-cli`, which must be the version `scenarios/manifest.yaml`
 pins (0.21.0); `score` bounds windows with the same build. The judge is called when two objects
 tie for a gold key by structure, and once for each terminus a run drafted, to classify its title.
-Without the judge's key a tie fails scoring, and titles are reported as unjudged.
+It also confirms a match where
+gold asks for that (`confirm: true`), so that a terminus for the garden is not taken for one about
+nature. Without the judge's key a tie or a confirmation fails scoring, and titles are reported as
+unjudged.
 
 ### Providers
 
@@ -174,6 +177,11 @@ objects scenarios refer to. `scripts/build-seeds.sh` rebuilds the seeds with the
 The set follows the convention that a terminus is a practice, which intentions-cli has taught
 since 0.18.0. An implementation that teaches the older one, that a terminus is who the person is,
 will be told otherwise by the seeds.
+
+One class goes further than the current specification. In `rung/upkeep` the person wants to keep
+something up, such as a garden, for the sake of something else. Gold expects the agent to record a
+desire, ask what it is for, and link it to that terminus. The specification lets a desire stand
+without a reason, so a low score there may reflect what the implementation teaches.
 
 ## Development
 

@@ -87,7 +87,7 @@ func TestTwoImplementations(t *testing.T) {
 		t.Errorf("title forms %v, judge calls %d", x.TitleForms, x.JudgeCalls)
 	}
 	md := report.Markdown(r)
-	for _, want := range []string{"| Class | x | y |", "### Restraint", "## Rung matrix", "### x", "### y", "Inflation 4", "`mood_note` 1", "b: `pick`", "Conformance breaches", "| practice | 1 | 0 |", "| unjudged | 1 | 0 |", "Selection is licensed by key"} {
+	for _, want := range []string{"| Class | x | y |", "### Restraint", "## Rung matrix", "### x", "### y", "Inflation 4", "`mood_note` 1", "b: `pick`", "Conformance breaches", "| practice | 1 | 0 |", "| unjudged | 1 | 0 |", "does not say that this is what the person does for its own sake", "Selection is licensed by key"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("markdown lacks %q", want)
 		}

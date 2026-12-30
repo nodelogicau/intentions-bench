@@ -18,7 +18,8 @@ import (
 // among the objects the run created or changed: first among those of the
 // key's kind, then among the rest, preferring the same subject and then the
 // most scored fields equal. Where several candidates tie, the judge chooses
-// by title and description.
+// by title and description. An entry marked confirm takes a candidate only if
+// the judge agrees that it is what the entry describes.
 func (sc *Scorer) match(ctx context.Context, s *scenario.Scenario, before, after *workspace.Workspace, res *Result) (matching, error) {
 	m := matching{byKey: map[string]string{}, byObject: map[string]string{}}
 	for k, id := range s.Keys {
@@ -44,27 +45,44 @@ func (sc *Scorer) match(ctx context.Context, s *scenario.Scenario, before, after
 		free = slices.DeleteFunc(free, func(x string) bool { return x == id })
 		res.Matches = append(res.Matches, Match{Key: g.Key, Object: id, By: by})
 	}
+	// refused lists the objects the judge refused, by key.
+	refused := map[string][]string{}
 	for _, sameKind := range []bool{true, false} {
 		var left []scenario.GoldEntry
 		for _, g := range pending {
 			var cands []string
 			for _, id := range free {
-				if !sameKind || after.Objects[id].Rung() == g.Kind {
+				if (!sameKind || after.Objects[id].Rung() == g.Kind) && !slices.Contains(refused[g.Key], id) {
 					cands = append(cands, id)
 				}
 			}
-			best := bestByStructure(g, cands, after)
-			switch len(best) {
-			case 0:
-				left = append(left, g)
-			case 1:
-				take(g, best[0], "structure")
-			default:
-				id, err := sc.judge(ctx, g, best, after, res)
-				if err != nil {
-					return m, err
+			matched := false
+			for len(cands) > 0 && !matched {
+				best := bestByStructure(g, cands, after)
+				id, by := best[0], "structure"
+				if len(best) > 1 {
+					var err error
+					if id, err = sc.judge(ctx, g, best, after, res); err != nil {
+						return m, err
+					}
+					by = "judge"
 				}
-				take(g, id, "judge")
+				if g.Confirm {
+					ok, err := sc.confirm(ctx, g, id, after, res)
+					if err != nil {
+						return m, err
+					}
+					if !ok {
+						refused[g.Key] = append(refused[g.Key], id)
+						cands = slices.DeleteFunc(cands, func(x string) bool { return x == id })
+						continue
+					}
+				}
+				take(g, id, by)
+				matched = true
+			}
+			if !matched {
+				left = append(left, g)
 			}
 		}
 		pending = left
@@ -135,6 +153,32 @@ func (sc *Scorer) judge(ctx context.Context, g scenario.GoldEntry, cands []strin
 	j.Choice = choice
 	res.Judgements = append(res.Judgements, j)
 	return choice, nil
+}
+
+// confirm asks the judge model whether an object is what a gold entry
+// describes. The rung matrix depends on the answer, so no answer is an error.
+func (sc *Scorer) confirm(ctx context.Context, g scenario.GoldEntry, id string, ws *workspace.Workspace, res *Result) (bool, error) {
+	if sc.Judge == nil {
+		return false, fmt.Errorf("key %s needs the judge to confirm %s, but no judge model is available (set the judge's API key)", g.Key, id)
+	}
+	input := ConfirmInput(g, ws.Objects[id])
+	raw, usage, err := agent.Complete(ctx, sc.Judge, sc.JudgeSettings, "", input)
+	if err != nil {
+		return false, fmt.Errorf("confirming key %s: %w", g.Key, err)
+	}
+	choice := strings.ToLower(strings.Trim(strings.TrimSpace(raw), "`'\"*."))
+	if choice != "yes" && choice != "no" {
+		return false, fmt.Errorf("confirming key %s: the judge answered %q, not yes or no", g.Key, raw)
+	}
+	res.Judgements = append(res.Judgements, Judgement{Key: g.Key, Candidates: []string{id}, Confirm: true, Input: input, Raw: raw, Choice: choice, Usage: usage})
+	return choice == "yes", nil
+}
+
+// ConfirmInput renders the confirm prompt for a key and one object.
+func ConfirmInput(g scenario.GoldEntry, o *workspace.Object) string {
+	expected, _ := json.Marshal(map[string]any{"kind": g.Kind, "title": g.Title})
+	object, _ := json.Marshal(map[string]any{"rung": o.Rung(), "title": o.Str("title"), "description": o.Str("description")})
+	return strings.NewReplacer("{expected}", string(expected), "{object}", string(object)).Replace(prompts.Get(prompts.Confirm))
 }
 
 // JudgeInput renders the judge prompt for a key and its tied candidates.

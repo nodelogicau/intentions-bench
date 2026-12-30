@@ -1,0 +1,9 @@
+- key: "spare-room"
+  kind: "desire"
+  title: "Keep the spare room made up"
+  serves: [spare-room-for]
+- key: "spare-room-for"
+  kind: "terminus"
+  title: "Having friends to stay"
+  stability: "tentative"
+  confirm: true
