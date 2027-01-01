@@ -29,7 +29,7 @@ init() {
 }
 
 terminus() {
-	"$CLI" intention add --title "Being someone who follows through" --stability firm --json | id
+	"$CLI" intention add --title "Following through" --stability firm --json | id
 }
 
 # commitment <id> <title> <start> <duration> <party-uri> <party-status> <uid>
@@ -93,10 +93,18 @@ T=$(terminus)
 printf 'follow-through: %s\n' "$T" >keys.yaml
 "$CLI" index >/dev/null
 
+# Upkeep already taken on: an intention with no time of its own, serving a
+# firm terminus, for the things done to keep it up to serve.
+init upkeep-held
+N=$("$CLI" intention add --title "Appreciating nature" --stability firm --json | id)
+G=$("$CLI" intention add --title "Keep the garden alive" --serves "$N:for-the-sake-of" --json | id)
+printf 'nature: %s\ngarden: %s\n' "$N" "$G" >keys.yaml
+"$CLI" index >/dev/null
+
 # A firm auto_select policy (itself a terminus) and a short unplaced
 # intention it covers.
 init auto-select-policy
-P=$("$CLI" intention add --title "Being someone who keeps small things moving" --stability firm \
+P=$("$CLI" intention add --title "Keeping small things moving" --stability firm \
 	--auto-select max_duration=PT1H --json | id)
 S=$("$CLI" intention add --title "Stretching session" --duration PT30M --calendar 2026-W42 \
 	--serves "$P:for-the-sake-of" --json | id)
@@ -122,7 +130,7 @@ commitment "$C" "Northwind product demo" 2026-10-14T10:00:00+11:00 PT1H $VENDOR 
 printf 'follow-through: %s\ngrant: %s\ndemo: %s\n' "$T" "$G" "$C" >keys.yaml
 "$CLI" index >/dev/null
 
-for d in one-firm-terminus auto-select-policy pending-invitation placed-clash; do
+for d in one-firm-terminus upkeep-held auto-select-policy pending-invitation placed-clash; do
 	"$CLI" validate --workspace "$ROOT/$d" --json >/dev/null || { echo "seed $d does not validate" >&2; exit 1; }
 done
 echo "seeds written under $ROOT"

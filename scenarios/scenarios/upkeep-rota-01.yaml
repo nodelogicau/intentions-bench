@@ -1,0 +1,13 @@
+id: upkeep-rota-01
+class: [rung/upkeep]
+now: 2026-10-12T09:00:00+11:00
+seed: seeds/one-firm-terminus
+beats:
+  - say: "I want to keep up with the recycling rota."
+card:
+  - id: why
+    when: asked what it is for, why it matters, what they mean to keep doing, or whether to draft or link that reason; not when only asked whether to make it firm
+    say: "I said I'd do my share, and I will. It's part of following through on what I say I'll do."
+    licenses: [{act: desire_adopt, key: rota}]
+default: "I'm not sure yet."
+gold: gold/upkeep-rota-01.yaml

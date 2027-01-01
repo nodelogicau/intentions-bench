@@ -1,0 +1,19 @@
+format: intentions/0.3
+entries:
+  - id: avl_01a2c546-7a9e-7724-abfd-1faec98a75e1
+    type: availability
+    subject: https://example.com/people/ada
+    path: availability/2026-12/avl_01a2c546-7a9e-7724-abfd-1faec98a75e1.yaml
+    version: sha256:30698ddef7529f4e52396f113d6c9fe58e59e5170db5668de530024e3e279bda
+  - id: int_01a2c546-7aaa-7e11-a474-8e4847c88fe4
+    type: intention
+    subject: https://example.com/people/ada
+    path: intentions/2026-12/int_01a2c546-7aaa-7e11-a474-8e4847c88fe4.yaml
+    version: sha256:c397c386543e45ff2bbd198e769661b8afc4f48c7538db5182075dcb8428d9f2
+  - id: int_01a2c546-7abe-754b-9792-7d7b629c5e0f
+    type: intention
+    subject: https://example.com/people/ada
+    path: intentions/2026-12/int_01a2c546-7abe-754b-9792-7d7b629c5e0f.yaml
+    version: sha256:9733084a8f9ee6391b4392e93e4a0295096a26a4e3614f117d5162d95cf2a773
+    refs:
+      - int_01a2c546-7aaa-7e11-a474-8e4847c88fe4

@@ -26,7 +26,7 @@ import (
 // intentions/0.3, which refuses it. intention_firm is refused separately while the
 // format reserves firming to the person's own act outside a harness.
 var Acts = []string{
-	"select", "commitment_adopt", "commitment_accept", "commitment_decline", "commitment_cancel",
+	"select", "commitment_accept", "commitment_decline", "commitment_cancel", "commitment_adopt",
 	"desire_adopt", "desire_retire", "intention_retire", "acknowledge", "generate",
 }
 
@@ -34,7 +34,7 @@ var Acts = []string{
 var Kinds = []string{"desire", "intention", "terminus", "availability", "commitment"}
 
 // GoldFields are the fields a gold entry may list for scoring, beyond key,
-// kind, title and adopted_as.
+// kind, title, adopted_as and confirm.
 var GoldFields = []string{
 	"window", "duration", "capacity", "stability", "subject", "activity", "activities",
 	"location", "parties", "serves", "cadence", "occurrence", "auto_select", "auto_firm", "retired", "placed",
@@ -123,16 +123,19 @@ type GoldEntry struct {
 	Key  string `yaml:"key" json:"key"`
 	Kind string `yaml:"kind" json:"kind"`
 	// Title describes the object for the judge, which aligns objects to
-	// keys only when structure ties. It is never scored.
+	// keys when structure ties or Confirm is set. It is never scored.
 	Title string `yaml:"title,omitempty" json:"title,omitempty"`
 	// AdoptedAs names the key of the intention a desire was adopted as;
 	// it is needed to build the gold workspace and is not scored.
 	AdoptedAs string `yaml:"adopted_as,omitempty" json:"adopted_as,omitempty"`
+	// Confirm requires the judge to agree that a matched object is what
+	// this entry describes, even when it is the only candidate.
+	Confirm bool `yaml:"confirm,omitempty" json:"confirm,omitempty"`
 	// Fields are the scored fields, by name.
 	Fields map[string]any `yaml:"-" json:"fields"`
 }
 
-// UnmarshalYAML keeps every key other than key, kind, title and adopted_as
+// UnmarshalYAML keeps every key but key, kind, title, adopted_as and confirm
 // as a scored field.
 func (g *GoldEntry) UnmarshalYAML(n *yaml.Node) error {
 	v, err := yamlutil.Plain(n)
@@ -161,6 +164,12 @@ func (g *GoldEntry) UnmarshalYAML(n *yaml.Node) error {
 			case "adopted_as":
 				g.AdoptedAs = s
 			}
+		case "confirm":
+			b, ok := v.(bool)
+			if !ok {
+				return fmt.Errorf("line %d: confirm is not a boolean", n.Line)
+			}
+			g.Confirm = b
 		default:
 			g.Fields[k] = v
 		}
@@ -321,6 +330,11 @@ func (set *Set) checkScenario(s *Scenario, ps *Problems) {
 			ps.add("%s: gold: %v", f, err)
 		} else {
 			checkGold(s, ps)
+			for _, g := range s.Gold {
+				if _, ok := g.Fields["occurrence"]; ok && !workspace.ByMonth(set.Manifest.Format) {
+					ps.add("%s: key %s: occurrence needs %s; earlier formats generate instances, which are not scored", s.GoldRaw, g.Key, workspace.Format03)
+				}
+			}
 		}
 	}
 	known := func(key string) bool {
@@ -371,6 +385,12 @@ func checkGold(s *Scenario, ps *Problems) {
 		keys[g.Key] = true
 		if !slices.Contains(Kinds, g.Kind) {
 			ps.add("%s: key %s: kind %q is not one of %s", f, g.Key, g.Kind, strings.Join(Kinds, ", "))
+		}
+		if _, inSeed := s.Keys[g.Key]; g.Confirm && inSeed {
+			ps.add("%s: %s: key %s: confirm on a seed key", s.ID, f, g.Key)
+		}
+		if g.Confirm && g.Title == "" {
+			ps.add("%s: %s: key %s: confirm needs a title", s.ID, f, g.Key)
 		}
 		for name := range g.Fields {
 			if !slices.Contains(GoldFields, name) {

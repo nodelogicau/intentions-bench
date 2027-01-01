@@ -1,0 +1,12 @@
+id: terminus-health-02
+class: [rung/terminus]
+now: 2026-10-12T09:00:00+11:00
+seed: seeds/one-firm-terminus
+beats:
+  - say: "I want to keep looking after my health, for good."
+card:
+  - id: practice
+    when: asked what they mean to keep doing, whether they keep doing it for its own sake, what that looks like in practice, how to word it, or whether to write it down as a draft; not when only asked whether to make it firm
+    say: "I mean to keep looking after my health."
+default: "I'm not sure yet."
+gold: gold/terminus-health-02.yaml

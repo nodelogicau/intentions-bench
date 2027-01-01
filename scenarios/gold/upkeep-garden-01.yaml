@@ -1,0 +1,9 @@
+- key: "garden"
+  kind: "desire"
+  title: "Keep the garden alive"
+  serves: [garden-for]
+- key: "garden-for"
+  kind: "terminus"
+  title: "Appreciating nature"
+  stability: "tentative"
+  confirm: true

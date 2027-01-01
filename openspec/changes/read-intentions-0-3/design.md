@@ -14,6 +14,9 @@ Guessing a layout risks an empty workspace that scores as perfect restraint. A r
 ### Move the set, and keep the reader for 0.2
 The set pins one format. Staying on 0.2 would leave the format's current behaviour untested. The harness can still load a workspace recorded at 0.2.
 
+### Archive after the two open changes
+The deltas here build on the text of `termini-as-practices` and `practice-beneath-upkeep`, which are not archived yet. Archive those first, or their wording is lost from the main specs.
+
 ## Not done
 
-No scenario exercises a recurring intention yet. The set had none at 0.2 either, and writing them is scenario design, not support for the format.
+No scenario acts on an occurrence yet, though `upkeep-watering-01` may lead an agent to a daily intention. Writing them is scenario design, not support for the format.

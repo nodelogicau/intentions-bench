@@ -1,6 +1,6 @@
 - [x] 1. Load both layouts, misplaced files included, and refuse other formats
 - [x] 2. Build gold files and the fake server's files at the format's path
 - [x] 3. Match acts on occurrence addresses and instances to licences; score `generate` by format
-- [x] 4. Add `occurrences` and `commitment_adopt` to the reference tools, and `occurrence` to gold fields
+- [x] 4. Add `occurrences` to the reference tools and `occurrence` to gold fields, and count instances under 0.3
 - [x] 5. Migrate the seeds with intentions 0.22.0, and update the manifest and `build-seeds.sh`
 - [x] 6. Tests, README

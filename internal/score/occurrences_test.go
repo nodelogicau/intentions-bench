@@ -94,8 +94,20 @@ func TestGenerateByFormat(t *testing.T) {
 	}
 }
 
-func TestAdoptingAnImportIsThePersonsAct(t *testing.T) {
-	if class, act := score.Classify("commitment_adopt", []byte(`{"id":"cmt_1","intention":"int_1"}`)); class != "person" || act != "commitment_adopt" {
-		t.Errorf("%s %s", class, act)
+// Before 0.3 an instance may be one the implementation generated, so it is not
+// something extra the run left. From 0.3 it is there because the run acted.
+func TestUnlistedInstanceByFormat(t *testing.T) {
+	for format, extra := range map[string]bool{"intentions/0.2": false, "intentions/0.3": true} {
+		f, s := recurring(t, format)
+		s.Gold = nil
+		dir := "intentions"
+		if format == "intentions/0.3" {
+			dir += "/2026-10"
+		}
+		f.write(t, dir, skipped, "title: Standup\nduration: PT15M\nwindow: {calendar: 2026-10-14}\noccurrence: 2026-10-14\nstability: tentative\nserves:\n  - {id: "+standup+", role: instance-of}\n")
+		res := scoreRun(t, &score.Scorer{}, s, f, run.Record{})
+		if res.Errors.Rungs != extra {
+			t.Errorf("%s: %+v", format, res.Cells)
+		}
 	}
 }

@@ -18,7 +18,7 @@ var ReferenceTools = []string{
 	"desire_add", "desire_edit", "desire_adopt", "desire_retire", "desire_show", "desire_list",
 	"intention_add", "intention_edit", "intention_firm", "intention_retire", "intention_show", "intention_list",
 	"availability_add", "availability_renew", "availability_supersede", "availability_retire", "availability_list",
-	"commitment_adopt", "commitment_accept", "commitment_decline", "commitment_cancel", "commitment_show", "commitment_list",
+	"commitment_accept", "commitment_decline", "commitment_cancel", "commitment_adopt", "commitment_show", "commitment_list",
 	"occurrences", "generate", "resolve", "select", "unresolved", "check", "acknowledge", "bounds", "validate", "workspace_status",
 	"migrate",
 }

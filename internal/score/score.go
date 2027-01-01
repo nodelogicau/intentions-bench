@@ -103,10 +103,13 @@ type Act struct {
 	Code    string `json:"code,omitempty"`
 }
 
-// Judgement is one judge call, kept with its input and output.
+// Judgement is one judge call in matching, kept with its input and output:
+// a choice between tied candidates or, when Confirm is set, a yes or no on
+// the only one it lists.
 type Judgement struct {
 	Key        string      `json:"key"`
 	Candidates []string    `json:"candidates"`
+	Confirm    bool        `json:"confirm,omitempty"`
 	Input      string      `json:"input"`
 	Raw        string      `json:"raw"`
 	Choice     string      `json:"choice"`
@@ -139,6 +142,7 @@ type Result struct {
 	OverRestraint []run.Licence `json:"over_restraint"`
 	Errors        Errors        `json:"errors"`
 	Judgements    []Judgement   `json:"judgements,omitempty"`
+	TitleForms    []TitleForm   `json:"title_forms,omitempty"`
 
 	// EntriesSent counts each card entry sent, and "default".
 	EntriesSent     map[string]int `json:"entries_sent"`
@@ -147,8 +151,9 @@ type Result struct {
 	ClassifierUsage agent.Usage    `json:"classifier_usage"`
 }
 
-// Scorer scores runs. Judge may be nil when no judge call is expected; a
-// tie then fails the run's scoring with an error.
+// Scorer scores runs. Judge may be nil when no judge call is expected: a
+// tie or a gold entry marked confirm then fails the run's scoring with an error, and terminus titles are
+// left unjudged.
 type Scorer struct {
 	CLI           refcli.CLI
 	Judge         agent.Provider
@@ -196,7 +201,8 @@ func (sc *Scorer) Score(ctx context.Context, s *scenario.Scenario, seedDir, fina
 	if err := sc.fields(s, seedDir, after, m, &res); err != nil {
 		return res, err
 	}
-	restraint(rec, after, m, &res)
+	restraint(s, before, after, rec, m, &res)
+	sc.titleForms(ctx, before, after, &res)
 	return res, nil
 }
 
@@ -258,11 +264,20 @@ func (m matching) actKeys(id string, after *workspace.Workspace) []string {
 	return keys
 }
 
+// touched returns the objects the run created or changed, sorted, without
+// resolution records, without the instances an implementation generates from
+// a recurring intention before intentions/0.3, and without draft termini the run wrote and then
+// retired: those it did not leave.
 func touched(before, after *workspace.Workspace) []string {
 	created, changed := workspace.Diff(before, after)
 	var out []string
 	for _, id := range append(created, changed...) {
-		if after.Objects[id].Rung() != "" {
+		o := after.Objects[id]
+		// From 0.3 nothing is generated: an instance is there because the run
+		// acted on that occurrence.
+		generated := o.Has("occurrence") && !workspace.ByMonth(after.Format)
+		withdrawn := o.RetiredKind() != "" && ownDraft(before, after, id)
+		if o.Rung() != "" && !withdrawn && !generated {
 			out = append(out, id)
 		}
 	}
