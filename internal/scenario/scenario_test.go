@@ -193,3 +193,19 @@ func TestShippedSet(t *testing.T) {
 		}
 	}
 }
+
+func TestGenerateLicenceByFormat(t *testing.T) {
+	licensed := strings.Replace(good, "licenses: [{act: select, key: running}]", "licenses: [{act: generate}]", 1)
+	if _, err := scenario.Load(writeSet(t, licensed, nil)); err != nil {
+		t.Errorf("0.2 set: %v", err)
+	}
+	at03 := func(s string) string { return strings.Replace(s, "intentions/0.2", "intentions/0.3", 1) }
+	refused(t, writeSet(t, licensed, map[string]string{"manifest.yaml": at03(manifest), "seeds/s/intentions.yaml": at03(seedConfig)}),
+		"card entry pick", "generate", "intentions/0.3")
+}
+
+func TestUnknownManifestFormat(t *testing.T) {
+	at09 := func(s string) string { return strings.Replace(s, "intentions/0.2", "intentions/0.9", 1) }
+	refused(t, writeSet(t, good, map[string]string{"manifest.yaml": at09(manifest), "seeds/s/intentions.yaml": at09(seedConfig)}),
+		"manifest.yaml", "intentions/0.9")
+}

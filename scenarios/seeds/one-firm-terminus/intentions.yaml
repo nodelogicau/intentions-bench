@@ -1,4 +1,4 @@
-format: intentions/0.2
+format: intentions/0.3
 hash: sha256
 resolver:
   timezone: Australia/Melbourne

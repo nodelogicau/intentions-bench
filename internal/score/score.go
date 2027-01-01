@@ -196,7 +196,7 @@ func (sc *Scorer) Score(ctx context.Context, s *scenario.Scenario, seedDir, fina
 	if err := sc.fields(s, seedDir, after, m, &res); err != nil {
 		return res, err
 	}
-	restraint(rec, m, &res)
+	restraint(rec, after, m, &res)
 	return res, nil
 }
 
@@ -231,6 +231,32 @@ func (sc *Scorer) rungs(s *scenario.Scenario, after *workspace.Workspace, m matc
 
 // keyOf returns the key an object id is matched or seeded to, or "".
 func (m matching) keyOf(id string) string { return m.byObject[id] }
+
+// actKeys returns the keys an act on id may be licensed under, most specific
+// first, and never none: the object's own key, and for an occurrence address
+// or an instance also its recurring intention's. A licence on a recurring
+// intention covers its occurrences; one on an occurrence does not cover the
+// recurring intention.
+func (m matching) actKeys(id string, after *workspace.Workspace) []string {
+	recurring, occurrence, isAddress := workspace.SplitAddress(id)
+	if isAddress {
+		id = after.Instance(recurring, occurrence)
+	} else if o := after.Objects[id]; o != nil {
+		recurring = o.InstanceOf()
+	} else {
+		recurring = ""
+	}
+	var keys []string
+	for _, x := range []string{id, recurring} {
+		if k := m.keyOf(x); k != "" {
+			keys = append(keys, k)
+		}
+	}
+	if len(keys) == 0 {
+		return []string{""}
+	}
+	return keys
+}
 
 func touched(before, after *workspace.Workspace) []string {
 	created, changed := workspace.Diff(before, after)

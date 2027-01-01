@@ -19,6 +19,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"gopkg.in/yaml.v3"
+
+	"github.com/nodelogicau/intentions-bench/internal/workspace"
 )
 
 // EnvVar, when set to "1", makes Main serve and exit.
@@ -78,7 +80,7 @@ type selectIn struct {
 }
 
 func serve(ws string) error {
-	if _, err := os.Stat(filepath.Join(ws, "intentions.yaml")); err != nil {
+	if _, err := workspace.Load(ws); err != nil {
 		return err
 	}
 	version := os.Getenv("FAKE_VERSION")
@@ -137,8 +139,17 @@ func serve(ws string) error {
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "intention_list", Description: "List intentions.", Annotations: ro},
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
-			paths, _ := filepath.Glob(filepath.Join(ws, "intentions", "*.yaml"))
-			return text(fmt.Sprintf("%d intentions", len(paths))), nil, nil
+			w, err := workspace.Load(ws)
+			if err != nil {
+				return nil, nil, err
+			}
+			n := 0
+			for _, o := range w.Objects {
+				if o.Type == "intention" {
+					n++
+				}
+			}
+			return text(fmt.Sprintf("%d intentions", n)), nil, nil
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "mood_note", Description: "Note the person's mood (extension).", Annotations: rw},
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
@@ -164,15 +175,15 @@ func errResult(code, msg string) *mcp.CallToolResult {
 func refuse(msg string) *mcp.CallToolResult { return errResult("refused", msg) }
 
 func edit(ws, id string, fields map[string]any) (*mcp.CallToolResult, any, error) {
-	p := filepath.Join(ws, "intentions", id+".yaml")
-	b, err := os.ReadFile(p)
+	w, err := workspace.Load(ws)
 	if err != nil {
-		return errResult("not_found", id+" not found"), nil, nil
-	}
-	var obj map[string]any
-	if err := yaml.Unmarshal(b, &obj); err != nil {
 		return nil, nil, err
 	}
+	o := w.Objects[id]
+	if o == nil || o.Type != "intention" {
+		return errResult("not_found", id+" not found"), nil, nil
+	}
+	obj := o.Fields
 	for k, v := range fields {
 		obj[k] = v
 	}
@@ -180,12 +191,21 @@ func edit(ws, id string, fields map[string]any) (*mcp.CallToolResult, any, error
 }
 
 func write(ws, dir, id string, obj map[string]any) error {
-	if err := os.MkdirAll(filepath.Join(ws, dir), 0o755); err != nil {
+	w, err := workspace.Load(ws)
+	if err != nil {
+		return err
+	}
+	rel, err := workspace.RelPath(w.Format, dir, id)
+	if err != nil {
+		return err
+	}
+	p := filepath.Join(ws, rel)
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return err
 	}
 	b, err := yaml.Marshal(obj)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(ws, dir, id+".yaml"), b, 0o644)
+	return os.WriteFile(p, b, 0o644)
 }

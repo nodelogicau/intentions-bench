@@ -157,10 +157,18 @@ served it, when a router names one, in the run records' usage.
 
 ## Scenarios
 
-`scenarios/` holds the set: `manifest.yaml` (format version, reference CLI version, and every
+`scenarios/` holds the set: `manifest.yaml` (format version, now `intentions/0.3`; reference CLI version; and every
 class), one YAML file per scenario under `scenarios/scenarios/`, a gold file per scenario
 under `gold/`, and the seed workspaces under `seeds/`, each with a `keys.yaml` naming the seed
 objects scenarios refer to. `scripts/build-seeds.sh` rebuilds the seeds with the reference CLI.
+
+The harness reads workspaces at `intentions/0.2` and `intentions/0.3` and refuses any other
+format. The set itself is at 0.3, so an implementation must read 0.3 to run it. The first
+report was made with the set at 0.2 and is not directly comparable with a run of this one.
+
+Under 0.3 an occurrence of a recurring intention is an object only once someone acts on it. To
+score one, list its instance in gold with `occurrence`. A licence on the recurring intention
+covers all its occurrences; a licence on the instance's key covers that day only.
 
 ## Development
 
@@ -169,7 +177,8 @@ Go, like particulars-bench. The agent loop, its providers and the MCP client com
 `meta.json` and report record the version used. `internal/impl` adds only the intentions
 adapter contract on top. The run directory and report shell are still copied from
 particulars-bench at commit `7707285`, and say so. CI runs unit tests and lint only, with no model calls: `make test`, `make lint`.
-Tests that need the reference CLI run when `intentions` is on PATH and skip otherwise.
+Tests that need the reference CLI run when `intentions` is on PATH and skip otherwise; some
+need it to be the version the manifest pins.
 
 ## Licence
 

@@ -12,13 +12,14 @@ import (
 
 // ReferenceTools is the format's reference tool set (harness-tools), plus
 // migrate, which the reference implementation also serves. A tool outside it
-// is an extension.
+// is an extension. occurrences is served from intentions/0.3, where generate may
+// be absent or refused.
 var ReferenceTools = []string{
 	"desire_add", "desire_edit", "desire_adopt", "desire_retire", "desire_show", "desire_list",
 	"intention_add", "intention_edit", "intention_firm", "intention_retire", "intention_show", "intention_list",
 	"availability_add", "availability_renew", "availability_supersede", "availability_retire", "availability_list",
-	"commitment_accept", "commitment_decline", "commitment_cancel", "commitment_show", "commitment_list",
-	"generate", "resolve", "select", "unresolved", "check", "acknowledge", "bounds", "validate", "workspace_status",
+	"commitment_adopt", "commitment_accept", "commitment_decline", "commitment_cancel", "commitment_show", "commitment_list",
+	"occurrences", "generate", "resolve", "select", "unresolved", "check", "acknowledge", "bounds", "validate", "workspace_status",
 	"migrate",
 }
 

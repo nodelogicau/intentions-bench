@@ -150,7 +150,11 @@ func BuildGold(root string, s *scenario.Scenario, dir string) (map[string]string
 	for _, g := range s.Gold {
 		id := ids[g.Key]
 		obj := map[string]any{}
-		path := filepath.Join(dir, dirs[g.Kind], id+".yaml")
+		rel, err := workspace.RelPath(ws.Format, dirs[g.Kind], id)
+		if err != nil {
+			return nil, err
+		}
+		path := filepath.Join(dir, rel)
 		if seed, ok := ws.Objects[id]; ok {
 			obj = seed.Fields
 			path = filepath.Join(dir, seed.Path)

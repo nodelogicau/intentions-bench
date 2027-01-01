@@ -139,3 +139,33 @@ func TestBounds(t *testing.T) {
 		t.Errorf("intervals %+v", iv)
 	}
 }
+
+func TestGoldHoldsAnInstance(t *testing.T) {
+	c, _ := pinned(t)
+	root := copySet(t)
+	gold := `- key: standup
+  kind: intention
+  duration: PT15M
+  window: {calendar: 2026-10-12/..}
+  cadence: FREQ=DAILY
+  serves: [follow-through]
+- key: skip
+  kind: intention
+  duration: PT15M
+  window: {calendar: 2026-10-14}
+  occurrence: 2026-10-14
+  serves: [{key: standup, role: instance-of}, follow-through]
+  retired: abandoned
+`
+	if err := os.WriteFile(filepath.Join(root, "gold", "intention-budget-01.yaml"), []byte(gold), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	set, err := scenario.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sel, _ := set.Select(nil, []string{"intention-budget-01"})
+	if err := c.Check(set, sel, t.TempDir()); err != nil {
+		t.Fatal(err)
+	}
+}

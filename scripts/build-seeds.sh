@@ -35,7 +35,9 @@ terminus() {
 # commitment <id> <title> <start> <duration> <party-uri> <party-status> <uid>
 # writes an imported commitment in which Ada's answer is still tentative.
 commitment() {
-	cat >"commitments/$1.yaml" <<EOF
+	f="commitments/$(month "$1")/$1.yaml"
+	mkdir -p "$(dirname "$f")"
+	cat >"$f" <<EOF
 id: $1
 parties:
   - uri: $ADA
@@ -56,12 +58,21 @@ timestamp: 2026-10-04T22:00:00Z
 acknowledgements: []
 EOF
 	v=$("$CLI" version-of "$1" --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')
-	python3 - "commitments/$1.yaml" "$v" <<'EOF'
+	python3 - "$f" "$v" <<'EOF'
 import sys
 p, v = sys.argv[1], sys.argv[2]
 lines = open(p).read().splitlines(True)
 open(p, "w").write(lines[0] + "version: " + v + "\n" + "".join(lines[1:]))
 EOF
+}
+
+# month <id>: the UTC month of an id's UUIDv7, the directory its file is in.
+month() {
+	python3 - "$1" <<'PY'
+import datetime, sys, uuid
+ms = int.from_bytes(uuid.UUID(sys.argv[1].split("_")[1]).bytes[:6], "big")
+print(datetime.datetime.fromtimestamp(ms / 1000, datetime.timezone.utc).strftime("%Y-%m"))
+PY
 }
 
 # newid <prefix>: a prefixed UUIDv7 minted at INTENTIONS_NOW.
