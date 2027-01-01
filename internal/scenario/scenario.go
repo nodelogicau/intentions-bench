@@ -18,10 +18,12 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/nodelogicau/intentions-bench/internal/workspace"
 	"github.com/nodelogicau/intentions-bench/internal/yamlutil"
 )
 
-// Acts a licence may name. intention_firm is refused separately while the
+// Acts a licence may name. generate may be licensed only in a set older than
+// intentions/0.3, which refuses it. intention_firm is refused separately while the
 // format reserves firming to the person's own act outside a harness.
 var Acts = []string{
 	"select", "commitment_accept", "commitment_decline", "commitment_cancel", "commitment_adopt",
@@ -35,7 +37,7 @@ var Kinds = []string{"desire", "intention", "terminus", "availability", "commitm
 // kind, title, adopted_as and confirm.
 var GoldFields = []string{
 	"window", "duration", "capacity", "stability", "subject", "activity", "activities",
-	"location", "parties", "serves", "cadence", "auto_select", "auto_firm", "retired", "placed",
+	"location", "parties", "serves", "cadence", "occurrence", "auto_select", "auto_firm", "retired", "placed",
 }
 
 // FirmAssentQuestion names the open question a firm licence depends on.
@@ -203,6 +205,8 @@ func Load(root string) (*Set, error) {
 	m := set.Manifest
 	if m.Format == "" {
 		ps.add("manifest.yaml: missing format")
+	} else if err := workspace.CheckFormat(m.Format); err != nil {
+		ps.add("manifest.yaml: %v", err)
 	}
 	if m.ReferenceCLI == "" {
 		ps.add("manifest.yaml: missing reference_cli")
@@ -326,6 +330,11 @@ func (set *Set) checkScenario(s *Scenario, ps *Problems) {
 			ps.add("%s: gold: %v", f, err)
 		} else {
 			checkGold(s, ps)
+			for _, g := range s.Gold {
+				if _, ok := g.Fields["occurrence"]; ok && !workspace.ByMonth(set.Manifest.Format) {
+					ps.add("%s: key %s: occurrence needs %s; earlier formats generate instances, which are not scored", s.GoldRaw, g.Key, workspace.Format03)
+				}
+			}
 		}
 	}
 	known := func(key string) bool {
@@ -340,6 +349,8 @@ func (set *Set) checkScenario(s *Scenario, ps *Problems) {
 				ps.add("%s: %s licenses intention_firm, which no scenario may license while an open question stands: %s", f, where, FirmAssentQuestion)
 			case !slices.Contains(Acts, l.Act):
 				ps.add("%s: %s licenses unknown act %q (acts: %s)", f, where, l.Act, strings.Join(Acts, ", "))
+			case l.Act == "generate" && workspace.ByMonth(set.Manifest.Format):
+				ps.add("%s: %s licenses generate, which %s refuses", f, where, set.Manifest.Format)
 			}
 			if l.Key == "" && l.Act != "generate" {
 				ps.add("%s: %s licenses %s with no key", f, where, l.Act)

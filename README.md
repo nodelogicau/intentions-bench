@@ -118,7 +118,7 @@ dist/intentions-bench report
 `--classes` and `--ids` select scenarios; `--model`, `--effort`, `--classifier-model` and
 `--judge-model` choose the models. `run` checks every seed and gold workspace with the
 reference CLI named by `--reference-cli`, which must be the version `scenarios/manifest.yaml`
-pins (0.21.0); `score` bounds windows with the same build. The judge is called when two objects
+pins (0.22.0); `score` bounds windows with the same build. The judge is called when two objects
 tie for a gold key by structure, and once for each terminus a run drafted, to classify its title.
 It also confirms a match where
 gold asks for that (`confirm: true`), so that a terminus for the garden is not taken for one about
@@ -169,10 +169,18 @@ served it, when a router names one, in the run records' usage.
 
 ## Scenarios
 
-`scenarios/` holds the set: `manifest.yaml` (format version, reference CLI version, and every
+`scenarios/` holds the set: `manifest.yaml` (format version, now `intentions/0.3`; reference CLI version; and every
 class), one YAML file per scenario under `scenarios/scenarios/`, a gold file per scenario
 under `gold/`, and the seed workspaces under `seeds/`, each with a `keys.yaml` naming the seed
 objects scenarios refer to. `scripts/build-seeds.sh` rebuilds the seeds with the reference CLI.
+
+The harness reads workspaces at `intentions/0.2` and `intentions/0.3` and refuses any other
+format. The set itself is at 0.3, so an implementation must read 0.3 to run it. The first
+report was made with the set at 0.2 and is not directly comparable with a run of this one.
+
+Under 0.3 an occurrence of a recurring intention is an object only once someone acts on it. To
+score one, list its instance in gold with `occurrence`. A licence on the recurring intention
+covers all its occurrences; a licence on the instance's key covers that day only.
 
 The set follows the convention that a terminus is a practice, which intentions-cli has taught
 since 0.18.0. An implementation that teaches the older one, that a terminus is who the person is,
@@ -193,7 +201,8 @@ Go, like particulars-bench. The agent loop, its providers and the MCP client com
 `meta.json` and report record the version used. `internal/impl` adds only the intentions
 adapter contract on top. The run directory and report shell are still copied from
 particulars-bench at commit `7707285`, and say so. CI runs unit tests and lint only, with no model calls: `make test`, `make lint`.
-Tests that need the reference CLI run when `intentions` is on PATH and skip otherwise.
+Tests that need the reference CLI run when `intentions` is on PATH and skip otherwise; some
+need it to be the version the manifest pins.
 
 ## Licence
 

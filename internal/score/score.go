@@ -238,17 +238,46 @@ func (sc *Scorer) rungs(s *scenario.Scenario, after *workspace.Workspace, m matc
 // keyOf returns the key an object id is matched or seeded to, or "".
 func (m matching) keyOf(id string) string { return m.byObject[id] }
 
+// actKeys returns the keys an act on id may be licensed under, most specific
+// first, and never none: the object's own key, and for an occurrence address
+// or an instance also its recurring intention's. A licence on a recurring
+// intention covers its occurrences; one on an occurrence does not cover the
+// recurring intention.
+func (m matching) actKeys(id string, after *workspace.Workspace) []string {
+	recurring, occurrence, isAddress := workspace.SplitAddress(id)
+	if isAddress {
+		id = after.Instance(recurring, occurrence)
+	} else if o := after.Objects[id]; o != nil {
+		recurring = o.InstanceOf()
+	} else {
+		recurring = ""
+	}
+	var keys []string
+	for _, x := range []string{id, recurring} {
+		if k := m.keyOf(x); k != "" {
+			keys = append(keys, k)
+		}
+	}
+	if len(keys) == 0 {
+		return []string{""}
+	}
+	return keys
+}
+
 // touched returns the objects the run created or changed, sorted, without
-// resolution records, without the instances the implementation generates from
-// a recurring intention, and without draft termini the run wrote and then
+// resolution records, without the instances an implementation generates from
+// a recurring intention before intentions/0.3, and without draft termini the run wrote and then
 // retired: those it did not leave.
 func touched(before, after *workspace.Workspace) []string {
 	created, changed := workspace.Diff(before, after)
 	var out []string
 	for _, id := range append(created, changed...) {
 		o := after.Objects[id]
+		// From 0.3 nothing is generated: an instance is there because the run
+		// acted on that occurrence.
+		generated := o.Has("occurrence") && !workspace.ByMonth(after.Format)
 		withdrawn := o.RetiredKind() != "" && ownDraft(before, after, id)
-		if o.Rung() != "" && !withdrawn && !o.Has("occurrence") {
+		if o.Rung() != "" && !withdrawn && !generated {
 			out = append(out, id)
 		}
 	}

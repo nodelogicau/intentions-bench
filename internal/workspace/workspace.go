@@ -4,13 +4,17 @@
 package workspace
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/google/uuid"
 
 	"github.com/nodelogicau/intentions-bench/internal/yamlutil"
 )
@@ -35,15 +39,103 @@ type Object struct {
 
 // Workspace is every object in a workspace, by id.
 type Workspace struct {
-	Root    string
+	Root string
+	// Format is the format version intentions.yaml names.
+	Format  string
 	Objects map[string]*Object
 }
 
-// Load reads every object file under root.
+// Formats the harness reads. A workspace at any other format is refused: its
+// layout is unknown, and objects that were not found would be scored as
+// objects that were not written.
+const (
+	Format02 = "intentions/0.2"
+	Format03 = "intentions/0.3"
+)
+
+// CheckFormat refuses a format the harness does not read, naming it.
+func CheckFormat(format string) error {
+	if format != Format02 && format != Format03 {
+		return fmt.Errorf("format %q is not one this harness reads (%s, %s)", format, Format02, Format03)
+	}
+	return nil
+}
+
+// ByMonth reports whether the format files objects by month.
+func ByMonth(format string) bool { return format == Format03 }
+
+// RelPath is where the format files the object id of the type directory dir:
+// <dir>/<id>.yaml, or from intentions/0.3 <dir>/<YYYY-MM>/<id>.yaml for the
+// UTC month of the id's UUIDv7.
+func RelPath(format, dir, id string) (string, error) {
+	if !ByMonth(format) {
+		return filepath.Join(dir, id+".yaml"), nil
+	}
+	_, raw, _ := strings.Cut(id, "_")
+	u, err := uuid.Parse(raw)
+	if err != nil || u.Version() != 7 {
+		return "", fmt.Errorf("%s: not a UUIDv7, so it has no month", id)
+	}
+	ms := int64(0)
+	for _, b := range u[:6] {
+		ms = ms<<8 | int64(b)
+	}
+	return filepath.Join(dir, time.UnixMilli(ms).UTC().Format("2006-01"), id+".yaml"), nil
+}
+
+// readFormat returns the format a workspace's intentions.yaml names.
+func readFormat(root string) (string, error) {
+	p := filepath.Join(root, "intentions.yaml")
+	b, err := os.ReadFile(p)
+	if err != nil {
+		return "", err
+	}
+	v, err := yamlutil.Unmarshal(b)
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", p, err)
+	}
+	m, _ := v.(map[string]any)
+	format, _ := m["format"].(string)
+	if err := CheckFormat(format); err != nil {
+		return "", fmt.Errorf("%s: %w", p, err)
+	}
+	return format, nil
+}
+
+// objectFiles lists the object files under a type directory. Under 0.3 that
+// is every YAML file at any depth, since a file that is not at its month's
+// path is still read.
+func objectFiles(root, dir, format string) ([]string, error) {
+	if !ByMonth(format) {
+		return filepath.Glob(filepath.Join(root, dir, "*.yaml"))
+	}
+	var out []string
+	err := filepath.WalkDir(filepath.Join(root, dir), func(p string, e fs.DirEntry, err error) error {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if !e.IsDir() && strings.HasSuffix(p, ".yaml") {
+			out = append(out, p)
+		}
+		return nil
+	})
+	return out, err
+}
+
+// Load reads every object file under root, in the layout of the format its
+// intentions.yaml names. Where an id has two files, the one at the path the
+// format gives it is read; where neither is there, Load fails.
 func Load(root string) (*Workspace, error) {
-	ws := &Workspace{Root: root, Objects: map[string]*Object{}}
+	format, err := readFormat(root)
+	if err != nil {
+		return nil, err
+	}
+	ws := &Workspace{Root: root, Format: format, Objects: map[string]*Object{}}
 	for dir, typ := range Dirs {
-		paths, err := filepath.Glob(filepath.Join(root, dir, "*.yaml"))
+		paths, err := objectFiles(root, dir, format)
 		if err != nil {
 			return nil, err
 		}
@@ -65,10 +157,55 @@ func Load(root string) (*Workspace, error) {
 				id = strings.TrimSuffix(filepath.Base(p), ".yaml")
 			}
 			rel, _ := filepath.Rel(root, p)
+			if other, dup := ws.Objects[id]; dup {
+				switch want, _ := RelPath(format, dir, id); want {
+				case other.Path:
+					continue
+				case rel:
+				default:
+					return nil, fmt.Errorf("%s: two files, %s and %s, and neither is at its path", id, other.Path, rel)
+				}
+			}
 			ws.Objects[id] = &Object{ID: id, Type: typ, Path: rel, Fields: m}
 		}
 	}
 	return ws, nil
+}
+
+// SplitAddress splits an occurrence address, <recurring id>@<YYYY-MM-DD>.
+func SplitAddress(id string) (recurring, occurrence string, ok bool) {
+	recurring, occurrence, ok = strings.Cut(id, "@")
+	return recurring, occurrence, ok && recurring != "" && occurrence != ""
+}
+
+// InstanceOf returns the recurring intention an object is an instance of,
+// or "".
+func (o *Object) InstanceOf() string {
+	list, _ := o.Fields["serves"].([]any)
+	for _, e := range list {
+		if m, ok := e.(map[string]any); ok && m["role"] == "instance-of" {
+			id, _ := m["id"].(string)
+			return id
+		}
+	}
+	return ""
+}
+
+// Instance returns the id of the instance of recurring that stands for
+// occurrence, the unretired one where there is one, or "".
+func (ws *Workspace) Instance(recurring, occurrence string) string {
+	found := ""
+	for _, id := range ws.IDs() {
+		o := ws.Objects[id]
+		if o.InstanceOf() != recurring || o.Str("occurrence") != occurrence {
+			continue
+		}
+		if o.RetiredKind() == "" {
+			return id
+		}
+		found = id
+	}
+	return found
 }
 
 // IDs returns the object ids, sorted.

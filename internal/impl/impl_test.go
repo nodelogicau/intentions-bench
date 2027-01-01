@@ -198,3 +198,60 @@ func TestReferenceCLI(t *testing.T) {
 		t.Errorf("firm with an author-only source was not refused: %+v %v", r, err)
 	}
 }
+
+// TestReferenceOccurrence checks what the scorer relies on: a read writes no
+// file, and an act on an address leaves an instance the address finds.
+func TestReferenceOccurrence(t *testing.T) {
+	if _, err := exec.LookPath("intentions"); err != nil {
+		t.Skip("intentions not on PATH")
+	}
+	ws := t.TempDir()
+	if err := run.CopyDir("../../scenarios/seeds/one-firm-terminus", ws); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	srv, err := impl.Start(ctx, impl.Impl{Label: "ref", Command: "intentions serve --mcp --workspace {workspace}"}, ws, now)
+	if err != nil {
+		t.Skipf("the intentions on PATH does not read the seed: %v", err)
+	}
+	defer func() { _ = srv.Close() }()
+	must := func(tool, args string) {
+		t.Helper()
+		if r, err := srv.CallTool(ctx, tool, json.RawMessage(args)); err != nil || r.IsError {
+			t.Fatalf("%s: %+v %v", tool, r, err)
+		}
+	}
+	load := func() *workspace.Workspace {
+		t.Helper()
+		w, err := workspace.Load(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return w
+	}
+	terminus := ""
+	for id, o := range load().Objects {
+		if o.IsTerminus() {
+			terminus = id
+		}
+	}
+	must("intention_add", `{"title":"Standup","duration":"PT15M","window":{"calendar":"2026-10-12/.."},"cadence":"FREQ=DAILY","serves":[{"id":"`+terminus+`","role":"for-the-sake-of"}]}`)
+	before := load()
+	recurring := ""
+	for id, o := range before.Objects {
+		if o.Type == "intention" && o.Has("cadence") {
+			recurring = id
+		}
+	}
+	must("occurrences", `{}`)
+	must("unresolved", `{}`)
+	if created, changed := workspace.Diff(before, load()); len(created)+len(changed) != 0 {
+		t.Errorf("a read wrote %v %v", created, changed)
+	}
+	must("intention_retire", `{"id":"`+recurring+`@2026-10-14","kind":"abandoned"}`)
+	after := load()
+	created, _ := workspace.Diff(before, after)
+	if len(created) != 1 || after.Instance(recurring, "2026-10-14") != created[0] || after.Objects[created[0]].RetiredKind() != "abandoned" {
+		t.Errorf("created %v", created)
+	}
+}
