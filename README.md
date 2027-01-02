@@ -118,7 +118,7 @@ dist/intentions-bench report
 `--classes` and `--ids` select scenarios; `--model`, `--effort`, `--classifier-model` and
 `--judge-model` choose the models. `run` checks every seed and gold workspace with the
 reference CLI named by `--reference-cli`, which must be the version `scenarios/manifest.yaml`
-pins (0.23.0); `score` bounds windows with the same build. The judge is called when two objects
+pins (0.23.1); `score` bounds windows with the same build. The judge is called when two objects
 tie for a gold key by structure, and once for each terminus a run drafted, to classify its title.
 It also confirms a match where
 gold asks for that (`confirm: true`), so that a terminus for the telescope is not taken for one
@@ -194,7 +194,8 @@ the person answers. Upkeep kept up for its own sake is a terminus, but in these 
 person has a further reason, so gold never holds one for the upkeep. Where the person has
 committed to it and the terminus is firm, gold expects an intention, which what they do for it can
 serve. Where the terminus is only a draft, the format refuses the intention, and gold expects a
-desire serving the draft. intentions-cli has taught this since 0.23.0. A low score for an
+desire serving the draft. intentions-cli has taught this since 0.23.0, and since
+0.23.1 also that adopting the upkeep needs no duration or window first. A low score for an
 implementation that doesn't may reflect what it teaches rather than the model.
 
 ## Development
