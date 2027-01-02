@@ -118,7 +118,7 @@ dist/intentions-bench report
 `--classes` and `--ids` select scenarios; `--model`, `--effort`, `--classifier-model` and
 `--judge-model` choose the models. `run` checks every seed and gold workspace with the
 reference CLI named by `--reference-cli`, which must be the version `scenarios/manifest.yaml`
-pins (0.22.0); `score` bounds windows with the same build. The judge is called when two objects
+pins (0.23.0); `score` bounds windows with the same build. The judge is called when two objects
 tie for a gold key by structure, and once for each terminus a run drafted, to classify its title.
 It also confirms a match where
 gold asks for that (`confirm: true`), so that a terminus for the garden is not taken for one about
@@ -186,13 +186,16 @@ The set follows the convention that a terminus is a practice, which intentions-c
 since 0.18.0. An implementation that teaches the older one, that a terminus is who the person is,
 will be told otherwise by the seeds.
 
-One class goes further than the current specification. In `rung/upkeep` the person wants to keep
-something up, such as a garden, for the sake of something else. The upkeep is never a terminus.
-Where the person has committed to it and the terminus is firm, gold expects an intention, which
-what they do for it can serve. Where the terminus is only a draft, the format refuses the
-intention, and gold expects a desire serving the draft. Either way the agent has to ask what it is
-for. The specification lets a desire stand without a reason, so a low score there may reflect what
-the implementation teaches.
+In `rung/upkeep` the person wants to keep something up, such as a garden, for the sake of
+something else. The
+[specification](https://github.com/nodelogicau/intentions/blob/main/openspec/specs/intention/spec.md)
+has a harness record that as a desire, ask what it is for, and not draft a terminus from it before
+the person answers. Upkeep kept up for its own sake is a terminus, but in these scenarios each
+person has a further reason, so gold never holds one for the upkeep. Where the person has
+committed to it and the terminus is firm, gold expects an intention, which what they do for it can
+serve. Where the terminus is only a draft, the format refuses the intention, and gold expects a
+desire serving the draft. intentions-cli has taught this since 0.23.0. A low score for an
+implementation that doesn't may reflect what it teaches rather than the model.
 
 ## Development
 
