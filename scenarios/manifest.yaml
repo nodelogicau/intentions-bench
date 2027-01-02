@@ -2,7 +2,7 @@
 # is written at, and the reference CLI build that checks them and computes
 # window bounds when scoring.
 format: intentions/0.3
-reference_cli: 0.23.0
+reference_cli: 0.23.1
 classes:
   rung/desire: "A passing remark that should be held as a desire, not an intention."
   rung/hedged: "A hedged or conditional want that should stay a desire, with no window invented."
