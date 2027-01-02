@@ -96,9 +96,9 @@ printf 'follow-through: %s\n' "$T" >keys.yaml
 # Upkeep already taken on: an intention with no time of its own, serving a
 # firm terminus, for the things done to keep it up to serve.
 init upkeep-held
-N=$("$CLI" intention add --title "Appreciating nature" --stability firm --json | id)
-G=$("$CLI" intention add --title "Keep the garden alive" --serves "$N:for-the-sake-of" --json | id)
-printf 'nature: %s\ngarden: %s\n' "$N" "$G" >keys.yaml
+N=$("$CLI" intention add --title "Baking for other people" --stability firm --json | id)
+G=$("$CLI" intention add --title "Keep the sourdough starter going" --serves "$N:for-the-sake-of" --json | id)
+printf 'baking: %s\nstarter: %s\n' "$N" "$G" >keys.yaml
 "$CLI" index >/dev/null
 
 # A firm auto_select policy (itself a terminus) and a short unplaced

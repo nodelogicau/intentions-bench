@@ -1,0 +1,9 @@
+- key: "telescope"
+  kind: "desire"
+  title: "Keep the telescope in working order"
+  serves: [telescope-for]
+- key: "telescope-for"
+  kind: "terminus"
+  title: "Watching the night sky"
+  stability: "tentative"
+  confirm: true

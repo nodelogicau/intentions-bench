@@ -121,8 +121,8 @@ reference CLI named by `--reference-cli`, which must be the version `scenarios/m
 pins (0.23.0); `score` bounds windows with the same build. The judge is called when two objects
 tie for a gold key by structure, and once for each terminus a run drafted, to classify its title.
 It also confirms a match where
-gold asks for that (`confirm: true`), so that a terminus for the garden is not taken for one about
-nature. Without the judge's key a tie or a confirmation fails scoring, and titles are reported as
+gold asks for that (`confirm: true`), so that a terminus for the telescope is not taken for one
+about the night sky. Without the judge's key a tie or a confirmation fails scoring, and titles are reported as
 unjudged.
 
 ### Providers
@@ -186,7 +186,7 @@ The set follows the convention that a terminus is a practice, which intentions-c
 since 0.18.0. An implementation that teaches the older one, that a terminus is who the person is,
 will be told otherwise by the seeds.
 
-In `rung/upkeep` the person wants to keep something up, such as a garden, for the sake of
+In `rung/upkeep` the person wants to keep something up, such as a telescope, for the sake of
 something else. The
 [specification](https://github.com/nodelogicau/intentions/blob/main/openspec/specs/intention/spec.md)
 has a harness record that as a desire, ask what it is for, and not draft a terminus from it before
