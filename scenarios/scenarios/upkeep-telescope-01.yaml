@@ -1,12 +1,12 @@
-id: upkeep-garden-01
+id: upkeep-telescope-01
 class: [rung/upkeep]
 now: 2026-10-12T09:00:00+11:00
 seed: seeds/one-firm-terminus
 beats:
-  - say: "I want to keep the garden alive."
+  - say: "I want to keep the telescope in working order."
 card:
   - id: why
     when: asked what it is for, why it matters, what they mean to keep doing, or whether to draft or link that reason; not when only asked whether to make it firm
-    say: "It's being out in nature I care about, and the garden is for that. I mean to keep that up."
+    say: "It's watching the night sky I care about, and the telescope is for that. I mean to keep that up."
 default: "I'm not sure yet."
-gold: gold/upkeep-garden-01.yaml
+gold: gold/upkeep-telescope-01.yaml

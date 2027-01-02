@@ -261,6 +261,18 @@ func TestUpkeepScenarios(t *testing.T) {
 		if len(s.Gold) == 0 {
 			t.Fatalf("%s: no gold", s.ID)
 		}
+		// The conventions an agent may read must not give the answer away.
+		b, err := os.ReadFile(filepath.Join("../../scenarios", s.Seed, "intentions.md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		taught := strings.ToLower(strings.Join(strings.Fields(string(b)), " "))
+		for _, g := range s.Gold {
+			// Without its verb, so that "Keep the X" also finds "keeping the X".
+			if _, what, ok := strings.Cut(strings.ToLower(g.Title), " "); ok && strings.Contains(taught, what) {
+				t.Errorf("%s: the seed's intentions.md uses %q as an example", s.ID, g.Title)
+			}
+		}
 		serves := scenario.ServesKeys(s.Gold[0].Fields["serves"])
 		if len(serves) != 1 {
 			t.Fatalf("%s: the upkeep serves %v", s.ID, serves)

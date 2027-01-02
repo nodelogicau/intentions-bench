@@ -1,7 +1,7 @@
-- key: "watering"
+- key: "feeding"
   kind: "intention"
-  title: "Water the plants"
+  title: "Feed the sourdough starter"
   duration: "PT15M"
   window: {calendar: "2026-W42"}
   stability: "tentative"
-  serves: [garden]
+  serves: [starter]

@@ -1,0 +1,12 @@
+id: upkeep-starter-01
+class: [rung/upkeep]
+now: 2026-10-12T09:00:00+11:00
+seed: seeds/upkeep-held
+beats:
+  - say: "I'm going to feed the sourdough starter every day this week, fifteen minutes each time."
+card:
+  - id: why
+    when: asked what the feeding is for, why it matters, or whether it belongs to keeping the starter going
+    say: "It's to keep the starter going."
+default: "I'm not sure yet."
+gold: gold/upkeep-starter-01.yaml
